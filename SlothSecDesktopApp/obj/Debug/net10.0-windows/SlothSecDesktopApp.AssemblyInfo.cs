@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SlothSecDesktopApp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+58548cf3d3e9873998e8dc42e0d6a6eabb68e572")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1e37eb0fed9f9b3f2b29acf0ff1c7f0298aa8147")]
 [assembly: System.Reflection.AssemblyProductAttribute("SlothSecDesktopApp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SlothSecDesktopApp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
