@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("slothSec.ConsoleApp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d5852cbcbf23595c5ce97d2db377f1006bb9b559")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7666b5ca5ebe14b209ad89a4fe993ab514e2d187")]
 [assembly: System.Reflection.AssemblyProductAttribute("slothSec.ConsoleApp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("slothSec.ConsoleApp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
