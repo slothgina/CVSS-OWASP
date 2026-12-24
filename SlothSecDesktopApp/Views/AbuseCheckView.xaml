@@ -23,6 +23,6 @@
         <TextBlock Text="{Binding Result}" 
             FontSize="16"
             TextWrapping="Wrap"
-            Margin="0,600,0,0"/>
+            Margin="0,80,0,0"/>
     </Grid>        
 </UserControl>
