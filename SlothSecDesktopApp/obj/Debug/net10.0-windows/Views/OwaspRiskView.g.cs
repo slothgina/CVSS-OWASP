@@ -51,7 +51,7 @@ namespace SlothSecDesktopApp.Views {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/SlothSecDesktopApp;component/views/owaspriskview.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/SlothSecDesktopApp;V1.0.0.0;component/views/owaspriskview.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\Views\OwaspRiskView.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

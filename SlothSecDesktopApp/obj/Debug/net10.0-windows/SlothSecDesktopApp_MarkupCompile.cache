@@ -1,5 +1,5 @@
 ﻿SlothSecDesktopApp
-
+1.0.0.0
 
 winexe
 C#
@@ -12,7 +12,7 @@ TRACE;DEBUG;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_O
 C:\Users\ginag\CVSS-OWASP\SlothSecDesktopApp\App.xaml
 4-782471579
 
-13-1029318989
+15-243402799
 2201646953480
 MainWindow.xaml;Views\AbuseCheckView.xaml;Views\CvssCalculatorView.xaml;Views\OwaspRiskView.xaml;
 
