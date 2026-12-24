@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SlothSec.RiskCore.Test")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d7fe295978a037db728e6e4e466f4af52f0ecea6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+95f3857e84675c5dfc3c20f86d73d3dd49ba1e3b")]
 [assembly: System.Reflection.AssemblyProductAttribute("SlothSec.RiskCore.Test")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SlothSec.RiskCore.Test")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
