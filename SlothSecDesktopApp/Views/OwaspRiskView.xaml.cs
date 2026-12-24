@@ -1,5 +1,5 @@
 using System.Windows.Controls;
-using SlothSecDesktopAppViewModels;
+using SlothSecDesktopApp.ViewModels;
 
 namespace SlothSecDesktopApp.Views;
 

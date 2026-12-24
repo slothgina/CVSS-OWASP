@@ -35,3 +35,9 @@ C:\Users\ginag\CVSS-OWASP\SlothSecDesktopApp\obj\Debug\net10.0-windows\refint\Sl
 C:\Users\ginag\CVSS-OWASP\SlothSecDesktopApp\obj\Debug\net10.0-windows\SlothSecDesktopApp.pdb
 C:\Users\ginag\CVSS-OWASP\SlothSecDesktopApp\obj\Debug\net10.0-windows\SlothSecDesktopApp.genruntimeconfig.cache
 C:\Users\ginag\CVSS-OWASP\SlothSecDesktopApp\obj\Debug\net10.0-windows\ref\SlothSecDesktopApp.dll
+C:\Users\ginag\CVSS-OWASP\SlothSecDesktopApp\obj\Debug\net10.0-windows\Views\AbuseCheckView.baml
+C:\Users\ginag\CVSS-OWASP\SlothSecDesktopApp\obj\Debug\net10.0-windows\Views\OwaspRiskView.baml
+C:\Users\ginag\CVSS-OWASP\SlothSecDesktopApp\obj\Debug\net10.0-windows\Views\AbuseCheckView.g.cs
+C:\Users\ginag\CVSS-OWASP\SlothSecDesktopApp\obj\Debug\net10.0-windows\Views\OwaspRiskView.g.cs
+C:\Users\ginag\CVSS-OWASP\SlothSecDesktopApp\obj\Debug\net10.0-windows\Views\CvssCalculatorView.baml
+C:\Users\ginag\CVSS-OWASP\SlothSecDesktopApp\obj\Debug\net10.0-windows\Views\CvssCalculatorView.g.cs
