@@ -3,24 +3,145 @@
 @using SlothSec.BlazorUI.Services
 @inject OwaspApiService OwaspApi
 
-<h3>OWASP Risk Calculator</h3>
+<PageTitle>OWASP Risk Rating Calculator</PageTitle>
 
-<input type="number" @bind="input.Likelihood" placeholder="likelihood (1-9)" />
-<input type="number" @bind="input.Impact" placeholder="Impact (1-9)" />
+<h3>OWASP Risk Rating Methodology</h3>
+<p class="text-muted">Score each Threat Agent, Vulnerability, Technical Impact, and Business Impact factor from 0 to 9.</p>
 
-<button @onclick="Calculate">Calculate</button>
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <h5>Likelihood Factors</h5>
 
-@if (score.HasValue)
+            <h6 class="mt-2 text-primary">Threat Agent Factors</h6>
+            <label class="form-label">Skill Level: @Input.SkillLevel</label>
+            <input type="range" class="form-range" min="0" max="9" @bind="Input.SkillLevel" />
+
+            <label class="form-label">Motive: @Input.Motive</label>
+            <input type="range" class="form-range" min="0" max="9" @bind="Input.Motive" />
+
+            <label class="form-label">Opportunity: @Input.Opportunity</label>
+            <input type="range" class="form-range" min="0" max="9" @bind="Input.Opportunity" />
+
+            <label class="form-label">Size: @Input.Size</label>
+            <input type="range" class="form-range" min="0" max="9" @bind="Input.Size" />
+
+            <h6 class="mt-3 text-primary">Vulnerability Factors</h6>
+            <label class="form-label">Ease of Discovery: @Input.EaseOfDiscovery</label>
+            <input type="range" class="form-range" min="0" max="9" @bind="Input.EaseOfDiscovery" />
+
+            <label class="form-label">Ease of Exploit: @Input.EaseOfExploit</label>
+            <input type="range" class="form-range" min="0" max="9" @bind="Input.EaseOfExploit" />
+
+            <label class="form-label">Awareness: @Input.Awareness</label>
+            <input type="range" class="form-range" min="0" max="9" @bind="Input.Awareness" />
+
+            <label class="form-label">Intrusion Detection: @Input.IntrusionDetection</label>
+            <input type="range" class="form-range" min="0" max="9" @bind="Input.IntrusionDetection" />
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <h5>Impact Factors</h5>
+
+            <h6 class="mt-2 text-danger">Technical Impact Factors</h6>
+            <label class="form-label">Loss of Confidentiality: @Input.LossOfConfidentiality</label>
+            <input type="range" class="form-range" min="0" max="9" @bind="Input.LossOfConfidentiality" />
+
+            <label class="form-label">Loss of Integrity: @Input.LossOfIntegrity</label>
+            <input type="range" class="form-range" min="0" max="9" @bind="Input.LossOfIntegrity" />
+
+            <label class="form-label">Loss of Availability: @Input.LossOfAvailability</label>
+            <input type="range" class="form-range" min="0" max="9" @bind="Input.LossOfAvailability" />
+
+            <label class="form-label">Loss of Accountability: @Input.LossOfAccountability</label>
+            <input type="range" class="form-range" min="0" max="9" @bind="Input.LossOfAccountability" />
+
+            <h6 class="mt-3 text-danger">Business Impact Factors</h6>
+            <label class="form-label">Financial Damage: @Input.FinancialDamage</label>
+            <input type="range" class="form-range" min="0" max="9" @bind="Input.FinancialDamage" />
+
+            <label class="form-label">Reputation Damage: @Input.ReputationDamage</label>
+            <input type="range" class="form-range" min="0" max="9" @bind="Input.ReputationDamage" />
+
+            <label class="form-label">Non-Compliance: @Input.NonCompliance</label>
+            <input type="range" class="form-range" min="0" max="9" @bind="Input.NonCompliance" />
+
+            <label class="form-label">Privacy Violation: @Input.PrivacyViolation</label>
+            <input type="range" class="form-range" min="0" max="9" @bind="Input.PrivacyViolation" />
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <button class="btn btn-primary" @onclick="CalculateRisk" disabled="@IsLoading">
+        @(IsLoading ? "Calculating..." : "Calculate OWASP Risk")
+    </button>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
 {
-    <p>Risk Score: @score</p>
+    <div class="alert alert-danger mt-3">@ErrorMessage</div>
+}
+
+@if (Result is not null)
+{
+    <div class="card p-3 mt-3 border-dark">
+        <h5>OWASP Risk Assessment Result</h5>
+        <div class="row text-center mt-2">
+            <div class="col-md-3">
+                <div class="fw-bold">Likelihood</div>
+                <div>@Result.LikelihoodScore.ToString("F2") (@Result.LikelihoodLevel)</div>
+            </div>
+            <div class="col-md-3">
+                <div class="fw-bold">Technical Impact</div>
+                <div>@Result.TechnicalImpactScore.ToString("F2")</div>
+            </div>
+            <div class="col-md-3">
+                <div class="fw-bold">Business Impact</div>
+                <div>@Result.BusinessImpactScore.ToString("F2") (@Result.ImpactLevel)</div>
+            </div>
+            <div class="col-md-3">
+                <div class="fw-bold">Overall Risk</div>
+                <span class="badge @GetBadgeClass(Result.OverallRisk) fs-6">@Result.OverallRisk (@Result.OverallNumericScore.ToString("F2"))</span>
+            </div>
+        </div>
+    </div>
 }
 
 @code {
-    OwaspRiskInput input = new();
-    double? score;
+    private OwaspRiskInput Input { get; set; } = new();
+    private OwaspRiskResult? Result { get; set; }
+    private bool IsLoading { get; set; }
+    private string? ErrorMessage { get; set; }
 
-    private async Task Calculate()
+    protected override async Task OnInitializedAsync() => await CalculateRisk();
+
+    private async Task CalculateRisk()
     {
-        score = await OwaspApi.GetOwaspRisk(input);
+        IsLoading = true;
+        ErrorMessage = null;
+        try
+        {
+            Result = await OwaspApi.CalculateDetailedAsync(Input);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"API Error: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
     }
+
+    private static string GetBadgeClass(RiskSeverity severity) => severity switch
+    {
+        RiskSeverity.Critical => "bg-danger",
+        RiskSeverity.High => "bg-warning text-dark",
+        RiskSeverity.Medium => "bg-info text-dark",
+        RiskSeverity.Low => "bg-success",
+        _ => "bg-secondary"
+    };
 }
