@@ -21,11 +21,11 @@ public class MainWindowViewModel : INotifyPropertyChanged
 
     public MainWindowViewModel()
     {
-        ShowAbuseCheckerCommand = new RelayCommand(_ => CurrentView = new AbuseCheckerView());
+        ShowAbuseCheckerCommand = new RelayCommand(_ => CurrentView = new AbuseCheckView());
         ShowCvssCommand = new RelayCommand(_ => CurrentView = new CvssCalculatorView());
         ShowOwaspCommand = new RelayCommand(_ => CurrentView = new OwaspRiskView());
 
-        CurrentView = new AbuseCheckerView();
+        CurrentView = new AbuseCheckView();
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
