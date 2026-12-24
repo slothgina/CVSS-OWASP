@@ -7,12 +7,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();
 
-builder.Services.AddHttpClient<AbuseApiClient>(client =>
-{
-    client.BaseAddress = new Uri("http://localhost:5214/");
-});
+var apiBaseUri = new Uri("http://localhost:5214/");
 
-builder.Services.AddScoped<CvssApiService>();
+builder.Services.AddHttpClient<AbuseApiClient>(client => client.BaseAddress = apiBaseUri);
+builder.Services.AddHttpClient<CvssApiService>(client => client.BaseAddress = apiBaseUri);
+builder.Services.AddHttpClient<OwaspApiService>(client => client.BaseAddress = apiBaseUri);
 
 var app = builder.Build();
 
