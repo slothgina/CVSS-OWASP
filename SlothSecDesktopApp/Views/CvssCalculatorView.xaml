@@ -1,12 +1,192 @@
 <UserControl x:Class="SlothSecDesktopApp.Views.CvssCalculatorView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <StackPanel Margin="20">
-        <TextBlock Text="CVSS v4.0 + OWASP AIVSS v1.0 Calculator" FontSize="22" FontWeight="Bold" Margin="0,0,0,12"/>
-        <TextBlock Text="Combined Vector:" FontWeight="SemiBold"/>
-        <TextBox x:Name="VectorBox" Height="30" Margin="0,4,0,12"
-                 Text="CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N/AIVSS:1.0/LC:H/CP:L/AP:N/RH:N/ES:L"/>
-        <Button Content="Calculate Score" Width="150" Height="32" HorizontalAlignment="Left" Click="OnCalculateClick"/>
-        <TextBlock x:Name="OutputText" FontSize="15" Margin="0,16,0,0" TextWrapping="Wrap"/>
-    </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
+        <StackPanel>
+            <TextBlock Text="CVSS v4.0 + OWASP AIVSS v1.0 Calculator" FontSize="22" FontWeight="Bold" Margin="0,0,0,12"/>
+
+            <!-- Quick Presets -->
+            <WrapPanel Margin="0,0,0,14">
+                <Button Content="Indirect Prompt Injection" Padding="10,4" Margin="0,0,8,6" Click="OnPresetPromptInjection"/>
+                <Button Content="Memory Poisoning" Padding="10,4" Margin="0,0,8,6" Click="OnPresetMemoryPoisoning"/>
+                <Button Content="Rogue MCP Tool" Padding="10,4" Margin="0,0,8,6" Click="OnPresetRogueMcp"/>
+                <Button Content="Standard Web XSS" Padding="10,4" Margin="0,0,8,6" Click="OnPresetStandardWeb"/>
+            </WrapPanel>
+
+            <!-- CVSS v4.0 Base Metrics -->
+            <TextBlock Text="1. CVSS v4.0 Base Metrics" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
+            <UniformGrid Columns="3" Margin="0,0,0,14">
+                <StackPanel Margin="0,0,10,8">
+                    <TextBlock Text="Attack Vector (AV)"/>
+                    <ComboBox x:Name="AvBox" SelectedIndex="0" SelectionChanged="OnMetricSelectionChanged">
+                        <ComboBoxItem Content="N - Network" Tag="N"/>
+                        <ComboBoxItem Content="A - Adjacent" Tag="A"/>
+                        <ComboBoxItem Content="L - Local" Tag="L"/>
+                        <ComboBoxItem Content="P - Physical" Tag="P"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,8">
+                    <TextBlock Text="Attack Complexity (AC)"/>
+                    <ComboBox x:Name="AcBox" SelectedIndex="0" SelectionChanged="OnMetricSelectionChanged">
+                        <ComboBoxItem Content="L - Low" Tag="L"/>
+                        <ComboBoxItem Content="H - High" Tag="H"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,0,8">
+                    <TextBlock Text="Attack Requirements (AT)"/>
+                    <ComboBox x:Name="AtBox" SelectedIndex="0" SelectionChanged="OnMetricSelectionChanged">
+                        <ComboBoxItem Content="N - None" Tag="N"/>
+                        <ComboBoxItem Content="P - Present" Tag="P"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,8">
+                    <TextBlock Text="Privileges Required (PR)"/>
+                    <ComboBox x:Name="PrBox" SelectedIndex="0" SelectionChanged="OnMetricSelectionChanged">
+                        <ComboBoxItem Content="N - None" Tag="N"/>
+                        <ComboBoxItem Content="L - Low" Tag="L"/>
+                        <ComboBoxItem Content="H - High" Tag="H"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,8">
+                    <TextBlock Text="User Interaction (UI)"/>
+                    <ComboBox x:Name="UiBox" SelectedIndex="0" SelectionChanged="OnMetricSelectionChanged">
+                        <ComboBoxItem Content="N - None" Tag="N"/>
+                        <ComboBoxItem Content="P - Passive" Tag="P"/>
+                        <ComboBoxItem Content="A - Active" Tag="A"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,0,8">
+                    <TextBlock Text="Vuln Confidentiality (VC)"/>
+                    <ComboBox x:Name="VcBox" SelectedIndex="1" SelectionChanged="OnMetricSelectionChanged">
+                        <ComboBoxItem Content="H - High" Tag="H"/>
+                        <ComboBoxItem Content="L - Low" Tag="L"/>
+                        <ComboBoxItem Content="N - None" Tag="N"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,8">
+                    <TextBlock Text="Vuln Integrity (VI)"/>
+                    <ComboBox x:Name="ViBox" SelectedIndex="1" SelectionChanged="OnMetricSelectionChanged">
+                        <ComboBoxItem Content="H - High" Tag="H"/>
+                        <ComboBoxItem Content="L - Low" Tag="L"/>
+                        <ComboBoxItem Content="N - None" Tag="N"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,8">
+                    <TextBlock Text="Vuln Availability (VA)"/>
+                    <ComboBox x:Name="VaBox" SelectedIndex="2" SelectionChanged="OnMetricSelectionChanged">
+                        <ComboBoxItem Content="H - High" Tag="H"/>
+                        <ComboBoxItem Content="L - Low" Tag="L"/>
+                        <ComboBoxItem Content="N - None" Tag="N"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,0,8">
+                    <TextBlock Text="Sub Confidentiality (SC)"/>
+                    <ComboBox x:Name="ScBox" SelectedIndex="2" SelectionChanged="OnMetricSelectionChanged">
+                        <ComboBoxItem Content="H - High" Tag="H"/>
+                        <ComboBoxItem Content="L - Low" Tag="L"/>
+                        <ComboBoxItem Content="N - None" Tag="N"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,8">
+                    <TextBlock Text="Sub Integrity (SI)"/>
+                    <ComboBox x:Name="SiBox" SelectedIndex="2" SelectionChanged="OnMetricSelectionChanged">
+                        <ComboBoxItem Content="H - High" Tag="H"/>
+                        <ComboBoxItem Content="L - Low" Tag="L"/>
+                        <ComboBoxItem Content="N - None" Tag="N"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,8">
+                    <TextBlock Text="Sub Availability (SA)"/>
+                    <ComboBox x:Name="SaBox" SelectedIndex="2" SelectionChanged="OnMetricSelectionChanged">
+                        <ComboBoxItem Content="H - High" Tag="H"/>
+                        <ComboBoxItem Content="L - Low" Tag="L"/>
+                        <ComboBoxItem Content="N - None" Tag="N"/>
+                    </ComboBox>
+                </StackPanel>
+            </UniformGrid>
+
+            <!-- OWASP AIVSS v1.0 Metrics -->
+            <TextBlock Text="2. OWASP AIVSS v1.0 Agentic AI Metrics" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
+            <UniformGrid Columns="3" Margin="0,0,0,14">
+                <StackPanel Margin="0,0,10,8">
+                    <TextBlock Text="Language Control (LC)"/>
+                    <ComboBox x:Name="LcBox" SelectedIndex="3" SelectionChanged="OnMetricSelectionChanged">
+                        <ComboBoxItem Content="X - Not Defined" Tag="X"/>
+                        <ComboBoxItem Content="N - None" Tag="N"/>
+                        <ComboBoxItem Content="L - Low" Tag="L"/>
+                        <ComboBoxItem Content="H - High" Tag="H"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,8">
+                    <TextBlock Text="Context Persistence (CP)"/>
+                    <ComboBox x:Name="CpBox" SelectedIndex="2" SelectionChanged="OnMetricSelectionChanged">
+                        <ComboBoxItem Content="X - Not Defined" Tag="X"/>
+                        <ComboBoxItem Content="N - None" Tag="N"/>
+                        <ComboBoxItem Content="L - Low" Tag="L"/>
+                        <ComboBoxItem Content="H - High" Tag="H"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,0,8">
+                    <TextBlock Text="Agentic Propagation (AP)"/>
+                    <ComboBox x:Name="ApBox" SelectedIndex="1" SelectionChanged="OnMetricSelectionChanged">
+                        <ComboBoxItem Content="X - Not Defined" Tag="X"/>
+                        <ComboBoxItem Content="N - None" Tag="N"/>
+                        <ComboBoxItem Content="L - Low" Tag="L"/>
+                        <ComboBoxItem Content="H - High" Tag="H"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,8">
+                    <TextBlock Text="Reward Hacking (RH)"/>
+                    <ComboBox x:Name="RhBox" SelectedIndex="1" SelectionChanged="OnMetricSelectionChanged">
+                        <ComboBoxItem Content="X - Not Defined" Tag="X"/>
+                        <ComboBoxItem Content="N - None" Tag="N"/>
+                        <ComboBoxItem Content="L - Low" Tag="L"/>
+                        <ComboBoxItem Content="H - High" Tag="H"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,8">
+                    <TextBlock Text="Extension Surface (ES)"/>
+                    <ComboBox x:Name="EsBox" SelectedIndex="2" SelectionChanged="OnMetricSelectionChanged">
+                        <ComboBoxItem Content="X - Not Defined" Tag="X"/>
+                        <ComboBoxItem Content="N - None" Tag="N"/>
+                        <ComboBoxItem Content="L - Low" Tag="L"/>
+                        <ComboBoxItem Content="H - High" Tag="H"/>
+                    </ComboBox>
+                </StackPanel>
+            </UniformGrid>
+
+            <!-- Combined Vector + Copy -->
+            <TextBlock Text="Combined Vector:" FontWeight="SemiBold"/>
+            <Grid Margin="0,4,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="VectorBox" Grid.Column="0" Height="30" VerticalContentAlignment="Center"
+                         Text="CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N/AIVSS:1.0/LC:H/CP:L/AP:N/RH:N/ES:L"/>
+                <Button Grid.Column="1" Content="Parse" Width="70" Height="30" Margin="6,0,0,0" Click="OnParseClick"/>
+                <Button Grid.Column="2" Content="Copy" Width="70" Height="30" Margin="6,0,0,0" Click="OnCopyClick"/>
+            </Grid>
+
+            <Border Background="#F5F5F5" Padding="12" CornerRadius="4">
+                <TextBlock x:Name="OutputText" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+
 </UserControl>
