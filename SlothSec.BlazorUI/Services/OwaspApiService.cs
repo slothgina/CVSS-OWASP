@@ -3,22 +3,13 @@ using SlothSec.RiskCore.Models;
 
 namespace SlothSec.BlazorUI.Services;
 
-public class OwaspApiService
+public class OwaspApiService(HttpClient http)
 {
-    private readonly HttpClient _http;
-
-    public OwaspApiService(HttpClient http)
+    public async Task<OwaspRiskResult?> CalculateDetailedAsync(OwaspRiskInput input)
     {
-        _http = http;
-    }
-
-    public async Task<double> GetOwaspRisk(OwaspRiskInput input)
-    {
-        var response = await _http.PostAsJsonAsync("/api/owasp/risk", input);
-
+        var response = await http.PostAsJsonAsync("api/owasp/detailed", input);
         response.EnsureSuccessStatusCode();
-
-        return await response.Content.ReadFromJsonAsync<double>();
+        return await response.Content.ReadFromJsonAsync<OwaspRiskResult>();
     }
 }
 
