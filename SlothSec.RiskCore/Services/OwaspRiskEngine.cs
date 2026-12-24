@@ -1,12 +1,96 @@
-namespace SlothSec.RiskCore.Services;
-
+using System;
 using SlothSec.RiskCore.Interfaces;
 using SlothSec.RiskCore.Models;
 
+namespace SlothSec.RiskCore.Services;
+
 public class OwaspRiskEngine : IOwaspRiskEngine
 {
-    public double CalculateRisk(OwaspRiskInput input)
+    public OwaspRiskResult Calculate(OwaspRiskInput input)
     {
-        return input.Likelihood * input.Impact;
+        ArgumentNullException.ThrowIfNull(input);
+
+        int[] likelihoodFactors =
+        [
+            input.SkillLevel, input.Motive, input.Opportunity, input.Size,
+            input.EaseOfDiscovery, input.EaseOfExploit, input.Awareness, input.IntrusionDetection
+        ];
+
+        int[] techImpactFactors =
+        [
+            input.LossOfConfidentiality, input.LossOfIntegrity,
+            input.LossOfAvailability, input.LossOfAccountability
+        ];
+
+        int[] bizImpactFactors =
+        [
+            input.FinancialDamage, input.ReputationDamage,
+            input.NonCompliance, input.PrivacyViolation
+        ];
+
+        foreach (int f in likelihoodFactors) ValidateRange(f);
+        foreach (int f in techImpactFactors) ValidateRange(f);
+        foreach (int f in bizImpactFactors) ValidateRange(f);
+
+        double likelihood = Math.Round(Average(likelihoodFactors), 2);
+        double techImpact = Math.Round(Average(techImpactFactors), 2);
+        double bizImpact = Math.Round(Average(bizImpactFactors), 2);
+
+        // OWASP uses Business Impact when specified (> 0), otherwise Technical Impact (or max of both)
+        double effectiveImpact = bizImpact > 0 ? Math.Max(techImpact, bizImpact) : techImpact;
+
+        var likelihoodLevel = ClassifyBand(likelihood);
+        var impactLevel = ClassifyBand(effectiveImpact);
+        var overall = CombineMatrix(likelihoodLevel, impactLevel);
+
+        return new OwaspRiskResult(
+            LikelihoodScore: likelihood,
+            LikelihoodLevel: likelihoodLevel,
+            TechnicalImpactScore: techImpact,
+            BusinessImpactScore: bizImpact,
+            EffectiveImpactScore: effectiveImpact,
+            ImpactLevel: impactLevel,
+            OverallRisk: overall
+        );
+    }
+
+    // Official OWASP Risk Rating bands: < 3 Low, < 6 Medium, >= 6 High
+    private static RiskSeverity ClassifyBand(double score) => score switch
+    {
+        < 3.0 => RiskSeverity.Low,
+        < 6.0 => RiskSeverity.Medium,
+        _ => RiskSeverity.High
+    };
+
+    // Official OWASP 3x3 Risk Severity Matrix
+    private static RiskSeverity CombineMatrix(RiskSeverity likelihood, RiskSeverity impact) =>
+        (likelihood, impact) switch
+        {
+            (RiskSeverity.Low, RiskSeverity.Low) => RiskSeverity.Note,
+            (RiskSeverity.Low, RiskSeverity.Medium) => RiskSeverity.Low,
+            (RiskSeverity.Low, RiskSeverity.High) => RiskSeverity.Medium,
+
+            (RiskSeverity.Medium, RiskSeverity.Low) => RiskSeverity.Low,
+            (RiskSeverity.Medium, RiskSeverity.Medium) => RiskSeverity.Medium,
+            (RiskSeverity.Medium, RiskSeverity.High) => RiskSeverity.High,
+
+            (RiskSeverity.High, RiskSeverity.Low) => RiskSeverity.Medium,
+            (RiskSeverity.High, RiskSeverity.Medium) => RiskSeverity.High,
+            (RiskSeverity.High, RiskSeverity.High) => RiskSeverity.Critical,
+
+            _ => RiskSeverity.Note
+        };
+
+    private static double Average(int[] values)
+    {
+        double sum = 0;
+        foreach (int v in values) sum += v;
+        return sum / values.Length;
+    }
+
+    private static void ValidateRange(int value)
+    {
+        if (value < 0 || value > 9)
+            throw new ArgumentOutOfRangeException(nameof(value), "OWASP Risk factors must be between 0 and 9.");
     }
 }
