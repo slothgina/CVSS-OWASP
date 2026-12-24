@@ -1,8 +1,10 @@
-﻿using SlothSec.RiskCore.Models;
+﻿using System.Text.Json;
+using SlothSec.RiskCore.Models;
 using SlothSec.RiskCore.Services;
 
 var cvss = new CvssCalculator();
 var owasp = new OwaspRiskEngine();
+var jsonOptions = new JsonSerializerOptions { WriteIndented = true };
 
 Console.WriteLine("=== SlothSec RiskCore CLI ===");
 Console.WriteLine("1) Evaluate CVSS v4.0 + OWASP AIVSS v1.0 Vector");
@@ -21,9 +23,11 @@ if (choice == "1")
 
     var res = cvss.CalculateFromCombinedVector(vector);
     Console.WriteLine($"\nCVSS v4.0 Score : {res.CvssScore:F1}");
-    Console.WriteLine($"Effect Class    : {res.MinEffect} -> {res.MaxEffect}");
-    Console.WriteLine($"AIVSS v1.0 Score: {res.MinAivssScore:F1} - {res.MaxAivssScore:F1}");
+    Console.WriteLine($"Effect Class    : {res.MinEffect}-{res.MaxEffect}");
+    Console.WriteLine($"AIVSS v1.0 Score: {res.MinAivssScore:F1}-{res.MaxAivssScore:F1}");
     Console.WriteLine($"Vector          : {res.CombinedVector}");
+
+    PromptSaveJson("slothsec-aivss-report.json", res, jsonOptions);
 }
 else
 {
@@ -40,4 +44,16 @@ else
     Console.WriteLine($"Tech Impact  : {res.TechnicalImpactScore:F2}");
     Console.WriteLine($"Biz Impact   : {res.BusinessImpactScore:F2} ({res.ImpactLevel})");
     Console.WriteLine($"Overall Risk : {res.OverallRisk} ({res.OverallNumericScore:F2})");
+
+    PromptSaveJson("slothsec-owasp-report.json", res, jsonOptions);
+}
+
+static void PromptSaveJson<T>(string defaultFileName, T payload, JsonSerializerOptions options)
+{
+    Console.Write($"\nSave JSON report as '{defaultFileName}'? (y/N): ");
+    if (Console.ReadLine()?.Trim().Equals("y", StringComparison.OrdinalIgnoreCase) == true)
+    {
+        File.WriteAllText(defaultFileName, JsonSerializer.Serialize(payload, options));
+        Console.WriteLine($"Saved report to {Path.GetFullPath(defaultFileName)}");
+    }
 }
