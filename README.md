@@ -1,204 +1,46 @@
 # <div align="center">SlothSec Risk Analysis Suite</div>
 
-### <div align="center">CVSS + OWASP Risk Calculator • ASP.NET Web API • Console Client • Automated Tests</div>
+### <div align="center">CVSS v4.0 • OWASP AIVSS v1.0 • OWASP Risk Rating • Blazor Web App • WPF Desktop • ASP.NET Web API</div>
 
-The SlothSec Risk Analysis Suite is a multi‑project .NET solution that calculates, stores, and manages cybersecurity risk scores using both CVSS (Common Vulnerability Scoring System) and OWASP Risk Rating methodologies.
-This project demonstrates full‑stack C# development, API design, CRUD operations, automated testing, and clean architecture — built as my final project for the Code:You Software Development Program.
+The **SlothSec Risk Analysis Suite** is a multi-project **.NET 10** security engineering platform built to evaluate classic application flaws alongside agentic AI risks using **CVSS v4.0**, **OWASP AIVSS v1.0**, and the **16-factor OWASP Risk Rating Methodology**. While the initial prototype began as my capstone for the **Code:You Software Development Program** (completed in September), I have continued expanding it independently into a full-stack multi-client scoring suite.
+
+---
 
 ### <div align="center">Project Structure</div>
 
-SlothSec.WebAPI (ASP.NET Core Web API)
-Provides REST endpoints for:
+- **`SlothSec.RiskCore` (Core Scoring Engine):** Shared domain library implementing CVSS v4.0 base vector scoring (`AV`, `AC`, `AT`, `PR`, `UI`, `VC`, `VI`, `VA`, `SC`, `SI`, `SA`), OWASP AIVSS v1.0 agentic metrics (`LC`, `CP`, `AP`, `RH`, `ES`, Effect Classes `A0`–`A2`, Lookup Table 12), the 16-factor OWASP 3×3 Risk Matrix, and AbuseIP lookup.
+- **`SlothSec.WebAPI` (ASP.NET Core REST API):** Exposes Swagger-documented endpoints (`/api/owasp/detailed`, `/api/aivss/calculate`, `/api/aivss/vector`).
+- **`SlothSec.BlazorUI` (Blazor Web App — InteractiveServer):** Web dashboard with metric dropdowns, 0–9 sliders, AI vulnerability presets, and one-click Markdown/JSON report export.
+- **`SlothSecDesktopApp` (Windows WPF Desktop Client):** Native MVVM desktop client with sliders, dropdowns, presets, clipboard copy, and JSON file export.
+- **`SlothSec.ConsoleApp` (CLI Client):** Interactive command-line calculator with JSON export.
+- **`SlothSec.RiskCore.Test` (Automated xUnit Suite):** Automated unit test suite (`12/12` passing) validating OWASP bands, CVSS vectors, and AIVSS score ranges.
 
-CVSS scoring
-
-OWASP scoring
-
-Combined risk scoring
-
-Full CRUD operations using in‑memory storage
-
-Includes:
-
-Controllers
-
-Models
-
-A static RiskStore class acting as an in‑memory database
-
-SlothSec.ConsoleApp (API Consumer)
-A C# console application that:
-
-Collects validated numeric input
-
-Sends data to the WebAPI
-
-Displays CVSS, OWASP, and combined risk scores
-
-Shows severity classification
-
-Demonstrates clean input validation and user interaction
-
-SlothSec.RiskCore.Test (Automated Tests)
-An xUnit test suite that validates:
-
-CVSS calculator logic
-
-OWASP risk engine
-
-Input validation helpers
-
-Edge cases and expected behavior
-
-All tests pass successfully.
-
-### <div align="center">How Scoring Works</div>
-CVSS (Common Vulnerability Scoring System)
-Your app uses four base metrics:
-
-Attack Vector (AV)
-
-Attack Complexity (AC)
-
-Privileges Required (PR)
-
-User Interaction (UI)
-
-Each metric is scored 0–10.
-The CvssCalculator converts these into a Base Score using weighted math inside the RiskCore library. 
-
-Example:
-
-Code
-AV = 5  
-AC = 5  
-PR = 5  
-UI = 5  
-CVSS Score = 5.00
-OWASP Risk Rating
-OWASP uses two values:
-
-Likelihood (1–9)
-
-Impact (1–9)
-
-Your app calculates:
-
-Code
-OWASP Score = Likelihood × Impact
-Example:
-
-Code
-Likelihood = 5  
-Impact = 5  
-OWASP Score = 25
-Combined Risk Score
-Your app blends both scoring systems:
-
-Code
-Combined Score = (CVSS × 0.6) + (OWASP × 0.4)
-Example:
-
-Code
-CVSS = 5  
-OWASP = 25  
-Combined = 13
-Severity Levels
-Score Range	Severity
-≥ 8.0	CRITICAL
-≥ 6.0	HIGH
-≥ 4.0	MEDIUM
-< 4.0	LOW
-
-
-CRUD Operations (In‑Memory Storage)
-The WebAPI includes full CRUD support using a static in‑memory store:
-
-POST /api/risk → Create a new risk record
-
-GET /api/risk → Retrieve all records
-
-GET /api/risk/{id} → Retrieve a single record
-
-PUT /api/risk/{id} → Update a record
-
-DELETE /api/risk/{id} → Delete a record
-
-This satisfies the final project requirement for persistent in‑memory data.
+---
 
 ### <div align="center">How to Build & Run</div>
-Prerequisites:
-.NET 8 or .NET 10 SDK
 
-Visual Studio Code or Visual Studio
+1. **Clone & Test:**
+   ```bash
+   git clone https://github.com
+   cd CVSS-OWASP
+   dotnet test
+   ```
+2. **Run Web API + Blazor UI (Two Terminals):**
+   ```bash
+   # Terminal 1 (Swagger at http://localhost:5214/swagger)
+   dotnet run --project SlothSec.WebAPI
 
-Git
+   # Terminal 2 (Blazor UI at http://localhost:5169)
+   dotnet run --project SlothSec.BlazorUI
+   ```
+3. **Run WPF Desktop App or Console CLI:**
+   ```bash
+   dotnet run --project SlothSecDesktopApp
+   dotnet run --project slothSec.ConsoleApp
+   ```
 
-Clone the Repository
-bash
-git clone https://github.com/<your-username>/CVSS-OWASP.git
-cd CVSS-OWASP
-Run the WebAPI
-bash
-cd SlothSec.WebAPI
-dotnet run
-Swagger UI will be available at:
+---
 
-Code
-https://localhost:<port>/swagger
-Run the Console App
-bash
-cd SlothSec.ConsoleApp
-dotnet run
-Run Automated Tests
-bash
-dotnet test
-Expected output:
+### <div align="center">What I Learned & Next Steps</div>
 
-Code
-total: 7, failed: 0, succeeded: 7
-
-
-### <div align="center">What I Learned</div>
-This project brought together everything from the course:
-
-Building APIs
-Controllers, routing, models, and in‑memory storage.
-
-Consuming APIs
-Sending requests from a console app and handling responses.
-
-CRUD Operations
-Create, read, update, and delete risk records.
-
-Automated Testing
-Using xUnit to validate logic and ensure reliability.
-
-Clean Architecture
-Separating UI, API, business logic, and tests.
-
-Real‑World Development Workflow
-GitHub repo structure, debugging, refactoring, documentation.
-
-### <div align="center">If I Had More Time…</div>
-I would add:
-
-Database Integration
-Replace in‑memory storage with SQL Server or PostgreSQL using EF Core.
-
-Full UI Dashboard
-Expand the Blazor or WPF client into a full risk analysis dashboard.
-
-Authentication
-Add API key or JWT authentication.
-
-Reporting
-Generate PDF or HTML risk reports.
-
-More Tests
-Add integration tests for the WebAPI and UI tests for Blazor.
-
-The SlothSec Risk Analysis Suite represents the full journey through the Code:You program — from basic C# syntax to full API development, testing, and multi‑project architecture.
-It also serves as a strong portfolio piece demonstrating real‑world software engineering skills.
-
-Thank you for reviewing this project.
+Building and expanding this suite took me from my Code:You capstone into independent security software engineering—designing deterministic scoring engines, sharing a single domain library across Web, Desktop, and CLI clients, and maintaining automated xUnit regression tests. Planned next steps include EF Core database persistence, user authentication, and a GitHub Actions CI pipeline.
