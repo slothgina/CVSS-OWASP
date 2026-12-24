@@ -25,7 +25,7 @@ public class MainWindowViewModel : INotifyPropertyChanged
         ShowCvssCommand = new RelayCommand(_ => CurrentView = new CvssCalculatorView());
         ShowOwaspCommand = new RelayCommand(_ => CurrentView = new OwaspRiskView());
 
-        CurrentView = new AbuseCheckView();
+        _currentView = new AbuseCheckView();
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
