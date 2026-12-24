@@ -3,11 +3,22 @@
 @using SlothSec.RiskCore.Models
 @using SlothSec.BlazorUI.Services
 @inject CvssApiService CvssApi
+@inject IJSRuntime JS
 
 <PageTitle>CVSS v4.0 + OWASP AIVSS v1.0 Calculator</PageTitle>
 
-<h3>CVSS v4.0 &amp; OWASP AIVSS v1.0 Calculator</h3>
-<p class="text-muted">Select base CVSS v4.0 metrics and OWASP AIVSS v1.0 agentic AI extensions—or paste any vector string directly.</p>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+    <div>
+        <h3 class="mb-0">CVSS v4.0 &amp; OWASP AIVSS v1.0 Calculator</h3>
+        <small class="text-muted">Evaluate CVSS v4.0 severity alongside OWASP AIVSS v1.0 agentic AI extensions.</small>
+    </div>
+    <div class="btn-group mt-2 mt-md-0">
+        <button class="btn btn-sm btn-outline-primary" @onclick='() => LoadPreset("prompt-injection")'>Indirect Prompt Injection</button>
+        <button class="btn btn-sm btn-outline-primary" @onclick='() => LoadPreset("memory-poisoning")'>Memory Poisoning</button>
+        <button class="btn btn-sm btn-outline-primary" @onclick='() => LoadPreset("rogue-mcp")'>Rogue MCP Tool</button>
+        <button class="btn btn-sm btn-outline-secondary" @onclick='() => LoadPreset("standard-web")'>Standard Web XSS</button>
+    </div>
+</div>
 
 <div class="card p-3 mb-3">
     <h5>1. CVSS v4.0 Base Metrics</h5>
@@ -23,7 +34,6 @@
                 <option value="P">P - Physical</option>
             </select>
         </div>
-
         <div class="col-md-4">
             <label class="form-label">Attack Complexity (AC)</label>
             <select class="form-select" value="@AC" @onchange="e => OnMetricChanged(() => AC = e.Value?.ToString() ?? AC)">
@@ -31,7 +41,6 @@
                 <option value="H">H - High</option>
             </select>
         </div>
-
         <div class="col-md-4">
             <label class="form-label">Attack Requirements (AT)</label>
             <select class="form-select" value="@AT" @onchange="e => OnMetricChanged(() => AT = e.Value?.ToString() ?? AT)">
@@ -39,7 +48,6 @@
                 <option value="P">P - Present</option>
             </select>
         </div>
-
         <div class="col-md-6">
             <label class="form-label">Privileges Required (PR)</label>
             <select class="form-select" value="@PR" @onchange="e => OnMetricChanged(() => PR = e.Value?.ToString() ?? PR)">
@@ -48,7 +56,6 @@
                 <option value="H">H - High</option>
             </select>
         </div>
-
         <div class="col-md-6">
             <label class="form-label">User Interaction (UI)</label>
             <select class="form-select" value="@UI" @onchange="e => OnMetricChanged(() => UI = e.Value?.ToString() ?? UI)">
@@ -69,7 +76,6 @@
                 <option value="N">N - None</option>
             </select>
         </div>
-
         <div class="col-md-4">
             <label class="form-label">Integrity (VI)</label>
             <select class="form-select" value="@VI" @onchange="e => OnMetricChanged(() => VI = e.Value?.ToString() ?? VI)">
@@ -78,7 +84,6 @@
                 <option value="N">N - None</option>
             </select>
         </div>
-
         <div class="col-md-4">
             <label class="form-label">Availability (VA)</label>
             <select class="form-select" value="@VA" @onchange="e => OnMetricChanged(() => VA = e.Value?.ToString() ?? VA)">
@@ -99,7 +104,6 @@
                 <option value="N">N - None</option>
             </select>
         </div>
-
         <div class="col-md-4">
             <label class="form-label">Integrity (SI)</label>
             <select class="form-select" value="@SI" @onchange="e => OnMetricChanged(() => SI = e.Value?.ToString() ?? SI)">
@@ -108,7 +112,6 @@
                 <option value="N">N - None</option>
             </select>
         </div>
-
         <div class="col-md-4">
             <label class="form-label">Availability (SA)</label>
             <select class="form-select" value="@SA" @onchange="e => OnMetricChanged(() => SA = e.Value?.ToString() ?? SA)">
@@ -133,59 +136,34 @@
     <div class="row g-3">
         <div class="col-md-4">
             <label class="form-label">Language-Mediated Control (LC)</label>
-            <select class="form-select" @bind="LC">
-                <option value="@AivssMetricLevel.X">X - Not Defined</option>
-                <option value="@AivssMetricLevel.N">N - None</option>
-                <option value="@AivssMetricLevel.L">L - Low</option>
-                <option value="@AivssMetricLevel.H">H - High</option>
+            <select class="form-select" value="@LC" @onchange="e => OnAivssChanged(e, v => LC = v)">
+                @foreach (var lvl in Enum.GetValues<AivssMetricLevel>()) { <option value="@lvl">@lvl</option> }
             </select>
         </div>
-
         <div class="col-md-4">
             <label class="form-label">Context Persistence (CP)</label>
-            <select class="form-select" @bind="CP">
-                <option value="@AivssMetricLevel.X">X - Not Defined</option>
-                <option value="@AivssMetricLevel.N">N - None</option>
-                <option value="@AivssMetricLevel.L">L - Low</option>
-                <option value="@AivssMetricLevel.H">H - High</option>
+            <select class="form-select" value="@CP" @onchange="e => OnAivssChanged(e, v => CP = v)">
+                @foreach (var lvl in Enum.GetValues<AivssMetricLevel>()) { <option value="@lvl">@lvl</option> }
             </select>
         </div>
-
         <div class="col-md-4">
             <label class="form-label">Agentic Control Propagation (AP)</label>
-            <select class="form-select" @bind="AP">
-                <option value="@AivssMetricLevel.X">X - Not Defined</option>
-                <option value="@AivssMetricLevel.N">N - None</option>
-                <option value="@AivssMetricLevel.L">L - Low</option>
-                <option value="@AivssMetricLevel.H">H - High</option>
+            <select class="form-select" value="@AP" @onchange="e => OnAivssChanged(e, v => AP = v)">
+                @foreach (var lvl in Enum.GetValues<AivssMetricLevel>()) { <option value="@lvl">@lvl</option> }
             </select>
         </div>
-
         <div class="col-md-4">
             <label class="form-label">Reward Hacking (RH)</label>
-            <select class="form-select" @bind="RH">
-                <option value="@AivssMetricLevel.X">X - Not Defined</option>
-                <option value="@AivssMetricLevel.N">N - None</option>
-                <option value="@AivssMetricLevel.L">L - Low</option>
-                <option value="@AivssMetricLevel.H">H - High</option>
+            <select class="form-select" value="@RH" @onchange="e => OnAivssChanged(e, v => RH = v)">
+                @foreach (var lvl in Enum.GetValues<AivssMetricLevel>()) { <option value="@lvl">@lvl</option> }
             </select>
         </div>
-
         <div class="col-md-4">
             <label class="form-label">Extension Binding Surface (ES)</label>
-            <select class="form-select" @bind="ES">
-                <option value="@AivssMetricLevel.X">X - Not Defined</option>
-                <option value="@AivssMetricLevel.N">N - None</option>
-                <option value="@AivssMetricLevel.L">L - Low</option>
-                <option value="@AivssMetricLevel.H">H - High</option>
+            <select class="form-select" value="@ES" @onchange="e => OnAivssChanged(e, v => ES = v)">
+                @foreach (var lvl in Enum.GetValues<AivssMetricLevel>()) { <option value="@lvl">@lvl</option> }
             </select>
         </div>
-    </div>
-
-    <div class="mt-3">
-        <button class="btn btn-primary" @onclick="CalculateFromControls" disabled="@IsLoading">
-            @(IsLoading ? "Calculating..." : "Calculate CVSS + AIVSS")
-        </button>
     </div>
 </div>
 
@@ -215,13 +193,17 @@
 
         <div class="mt-2">
             <label class="form-label fw-bold mb-1">Combined Vector String</label>
-            <code class="d-block p-2 bg-light border rounded text-break">@Result.CombinedVector</code>
+            <div class="input-group">
+                <input class="form-control font-monospace bg-light" readonly value="@Result.CombinedVector" />
+                <button class="btn btn-dark" @onclick="CopyCombinedVector">
+                    @(Copied ? "Copied!" : "Copy Vector")
+                </button>
+            </div>
         </div>
     </div>
 }
 
 @code {
-    // 11 CVSS v4.0 Base Metrics
     private string AV { get; set; } = "N";
     private string AC { get; set; } = "L";
     private string AT { get; set; } = "N";
@@ -236,7 +218,6 @@
 
     private string CvssVector { get; set; } = "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N";
 
-    // 5 OWASP AIVSS v1.0 Metrics
     private AivssMetricLevel LC { get; set; } = AivssMetricLevel.H;
     private AivssMetricLevel CP { get; set; } = AivssMetricLevel.L;
     private AivssMetricLevel AP { get; set; } = AivssMetricLevel.N;
@@ -244,10 +225,23 @@
     private AivssMetricLevel ES { get; set; } = AivssMetricLevel.L;
 
     private AivssScoreResult? Result { get; set; }
-    private bool IsLoading { get; set; }
     private string? ErrorMessage { get; set; }
+    private bool Copied { get; set; }
 
     protected override async Task OnInitializedAsync() => await CalculateFromControls();
+
+    private async Task LoadPreset(string preset)
+    {
+        CvssVector = preset switch
+        {
+            "prompt-injection" => "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:L/VA:N/SC:L/SI:N/SA:N/AIVSS:1.0/LC:H/CP:N/AP:L/RH:N/ES:L",
+            "memory-poisoning" => "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:L/VI:H/VA:N/SC:H/SI:H/SA:N/AIVSS:1.0/LC:L/CP:H/AP:H/RH:N/ES:N",
+            "rogue-mcp" => "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:L/SC:H/SI:H/SA:L/AIVSS:1.0/LC:H/CP:L/AP:H/RH:L/ES:H",
+            _ => "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:L/VA:N/SC:L/SI:L/SA:N/AIVSS:1.0/LC:N/CP:N/AP:N/RH:N/ES:N"
+        };
+        SyncDropdownsFromVector(CvssVector);
+        await CalculateFromControls();
+    }
 
     private async Task OnMetricChanged(Action updateMetric)
     {
@@ -256,16 +250,34 @@
         await CalculateFromControls();
     }
 
+    private async Task OnAivssChanged(ChangeEventArgs e, Action<AivssMetricLevel> setter)
+    {
+        if (Enum.TryParse<AivssMetricLevel>(e.Value?.ToString(), true, out var parsed))
+        {
+            setter(parsed);
+            CvssVector = $"CVSS:4.0/AV:{AV}/AC:{AC}/AT:{AT}/PR:{PR}/UI:{UI}/VC:{VC}/VI:{VI}/VA:{VA}/SC:{SC}/SI:{SI}/SA:{SA}";
+            await CalculateFromControls();
+        }
+    }
+
     private async Task ApplyPastedVector()
     {
         SyncDropdownsFromVector(CvssVector);
         await CalculateFromControls();
     }
 
+    private async Task CopyCombinedVector()
+    {
+        if (Result is null) return;
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", Result.CombinedVector);
+        Copied = true;
+        await Task.Delay(1500);
+        Copied = false;
+    }
+
     private void SyncDropdownsFromVector(string vector)
     {
         if (string.IsNullOrWhiteSpace(vector)) return;
-
         var map = vector.Split('/', StringSplitOptions.RemoveEmptyEntries)
             .Select(seg => seg.Split(':'))
             .Where(kv => kv.Length == 2)
@@ -292,27 +304,17 @@
 
     private async Task CalculateFromControls()
     {
-        IsLoading = true;
         ErrorMessage = null;
         try
         {
             if (CvssVector.Contains("/AIVSS:1.0/", StringComparison.OrdinalIgnoreCase))
-            {
                 Result = await CvssApi.CalculateFromCombinedVectorAsync(CvssVector);
-            }
             else
-            {
-                var metrics = new AivssMetrics(LC, CP, AP, RH, ES);
-                Result = await CvssApi.CalculateAivssAsync(0, metrics, CvssVector);
-            }
+                Result = await CvssApi.CalculateAivssAsync(0, new AivssMetrics(LC, CP, AP, RH, ES), CvssVector);
         }
         catch (Exception ex)
         {
             ErrorMessage = $"Calculation Error: {ex.Message}";
-        }
-        finally
-        {
-            IsLoading = false;
         }
     }
 
