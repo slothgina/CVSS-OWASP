@@ -7,15 +7,125 @@
 <PageTitle>CVSS v4.0 + OWASP AIVSS v1.0 Calculator</PageTitle>
 
 <h3>CVSS v4.0 &amp; OWASP AIVSS v1.0 Calculator</h3>
-<p class="text-muted">Evaluate standard CVSS v4.0 severity alongside OWASP AIVSS v1.0 agentic AI risk extensions.</p>
+<p class="text-muted">Select base CVSS v4.0 metrics and OWASP AIVSS v1.0 agentic AI extensions—or paste any vector string directly.</p>
 
 <div class="card p-3 mb-3">
-    <h5>1. Base CVSS v4.0 Vector</h5>
-    <div class="input-group">
-        <input class="form-control font-monospace" @bind="CvssVector" placeholder="CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N" />
-        <button class="btn btn-outline-secondary" @onclick="CalculateFromControls">Apply</button>
+    <h5>1. CVSS v4.0 Base Metrics</h5>
+
+    <h6 class="text-primary mt-2">Exploitability Metrics</h6>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Attack Vector (AV)</label>
+            <select class="form-select" value="@AV" @onchange="e => OnMetricChanged(() => AV = e.Value?.ToString() ?? AV)">
+                <option value="N">N - Network</option>
+                <option value="A">A - Adjacent</option>
+                <option value="L">L - Local</option>
+                <option value="P">P - Physical</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Attack Complexity (AC)</label>
+            <select class="form-select" value="@AC" @onchange="e => OnMetricChanged(() => AC = e.Value?.ToString() ?? AC)">
+                <option value="L">L - Low</option>
+                <option value="H">H - High</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Attack Requirements (AT)</label>
+            <select class="form-select" value="@AT" @onchange="e => OnMetricChanged(() => AT = e.Value?.ToString() ?? AT)">
+                <option value="N">N - None</option>
+                <option value="P">P - Present</option>
+            </select>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Privileges Required (PR)</label>
+            <select class="form-select" value="@PR" @onchange="e => OnMetricChanged(() => PR = e.Value?.ToString() ?? PR)">
+                <option value="N">N - None</option>
+                <option value="L">L - Low</option>
+                <option value="H">H - High</option>
+            </select>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">User Interaction (UI)</label>
+            <select class="form-select" value="@UI" @onchange="e => OnMetricChanged(() => UI = e.Value?.ToString() ?? UI)">
+                <option value="N">N - None</option>
+                <option value="P">P - Passive</option>
+                <option value="A">A - Active</option>
+            </select>
+        </div>
     </div>
-    <small class="text-muted mt-1">Or paste a full combined <code>CVSS:4.0/.../AIVSS:1.0/...</code> string below to parse directly.</small>
+
+    <h6 class="text-danger mt-3">Vulnerable System Impact Metrics</h6>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Confidentiality (VC)</label>
+            <select class="form-select" value="@VC" @onchange="e => OnMetricChanged(() => VC = e.Value?.ToString() ?? VC)">
+                <option value="H">H - High</option>
+                <option value="L">L - Low</option>
+                <option value="N">N - None</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Integrity (VI)</label>
+            <select class="form-select" value="@VI" @onchange="e => OnMetricChanged(() => VI = e.Value?.ToString() ?? VI)">
+                <option value="H">H - High</option>
+                <option value="L">L - Low</option>
+                <option value="N">N - None</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Availability (VA)</label>
+            <select class="form-select" value="@VA" @onchange="e => OnMetricChanged(() => VA = e.Value?.ToString() ?? VA)">
+                <option value="H">H - High</option>
+                <option value="L">L - Low</option>
+                <option value="N">N - None</option>
+            </select>
+        </div>
+    </div>
+
+    <h6 class="text-warning-emphasis mt-3">Subsequent System Impact Metrics</h6>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Confidentiality (SC)</label>
+            <select class="form-select" value="@SC" @onchange="e => OnMetricChanged(() => SC = e.Value?.ToString() ?? SC)">
+                <option value="H">H - High</option>
+                <option value="L">L - Low</option>
+                <option value="N">N - None</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Integrity (SI)</label>
+            <select class="form-select" value="@SI" @onchange="e => OnMetricChanged(() => SI = e.Value?.ToString() ?? SI)">
+                <option value="H">H - High</option>
+                <option value="L">L - Low</option>
+                <option value="N">N - None</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Availability (SA)</label>
+            <select class="form-select" value="@SA" @onchange="e => OnMetricChanged(() => SA = e.Value?.ToString() ?? SA)">
+                <option value="H">H - High</option>
+                <option value="L">L - Low</option>
+                <option value="N">N - None</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <label class="form-label fw-bold">CVSS v4.0 / Combined Vector String</label>
+        <div class="input-group">
+            <input class="form-control font-monospace" @bind="CvssVector" />
+            <button class="btn btn-outline-secondary" @onclick="ApplyPastedVector">Parse Vector</button>
+        </div>
+    </div>
 </div>
 
 <div class="card p-3 mb-3">
@@ -111,8 +221,22 @@
 }
 
 @code {
+    // 11 CVSS v4.0 Base Metrics
+    private string AV { get; set; } = "N";
+    private string AC { get; set; } = "L";
+    private string AT { get; set; } = "N";
+    private string PR { get; set; } = "N";
+    private string UI { get; set; } = "N";
+    private string VC { get; set; } = "L";
+    private string VI { get; set; } = "L";
+    private string VA { get; set; } = "N";
+    private string SC { get; set; } = "N";
+    private string SI { get; set; } = "N";
+    private string SA { get; set; } = "N";
+
     private string CvssVector { get; set; } = "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N";
 
+    // 5 OWASP AIVSS v1.0 Metrics
     private AivssMetricLevel LC { get; set; } = AivssMetricLevel.H;
     private AivssMetricLevel CP { get; set; } = AivssMetricLevel.L;
     private AivssMetricLevel AP { get; set; } = AivssMetricLevel.N;
@@ -124,6 +248,47 @@
     private string? ErrorMessage { get; set; }
 
     protected override async Task OnInitializedAsync() => await CalculateFromControls();
+
+    private async Task OnMetricChanged(Action updateMetric)
+    {
+        updateMetric();
+        CvssVector = $"CVSS:4.0/AV:{AV}/AC:{AC}/AT:{AT}/PR:{PR}/UI:{UI}/VC:{VC}/VI:{VI}/VA:{VA}/SC:{SC}/SI:{SI}/SA:{SA}";
+        await CalculateFromControls();
+    }
+
+    private async Task ApplyPastedVector()
+    {
+        SyncDropdownsFromVector(CvssVector);
+        await CalculateFromControls();
+    }
+
+    private void SyncDropdownsFromVector(string vector)
+    {
+        if (string.IsNullOrWhiteSpace(vector)) return;
+
+        var map = vector.Split('/', StringSplitOptions.RemoveEmptyEntries)
+            .Select(seg => seg.Split(':'))
+            .Where(kv => kv.Length == 2)
+            .ToDictionary(kv => kv[0].ToUpperInvariant(), kv => kv[1].ToUpperInvariant());
+
+        if (map.TryGetValue("AV", out var av)) AV = av;
+        if (map.TryGetValue("AC", out var ac)) AC = ac;
+        if (map.TryGetValue("AT", out var at)) AT = at;
+        if (map.TryGetValue("PR", out var pr)) PR = pr;
+        if (map.TryGetValue("UI", out var ui)) UI = ui;
+        if (map.TryGetValue("VC", out var vc)) VC = vc;
+        if (map.TryGetValue("VI", out var vi)) VI = vi;
+        if (map.TryGetValue("VA", out var va)) VA = va;
+        if (map.TryGetValue("SC", out var sc)) SC = sc;
+        if (map.TryGetValue("SI", out var si)) SI = si;
+        if (map.TryGetValue("SA", out var sa)) SA = sa;
+
+        if (map.TryGetValue("LC", out var lc) && Enum.TryParse<AivssMetricLevel>(lc, true, out var lcVal)) LC = lcVal;
+        if (map.TryGetValue("CP", out var cp) && Enum.TryParse<AivssMetricLevel>(cp, true, out var cpVal)) CP = cpVal;
+        if (map.TryGetValue("AP", out var ap) && Enum.TryParse<AivssMetricLevel>(ap, true, out var apVal)) AP = apVal;
+        if (map.TryGetValue("RH", out var rh) && Enum.TryParse<AivssMetricLevel>(rh, true, out var rhVal)) RH = rhVal;
+        if (map.TryGetValue("ES", out var es) && Enum.TryParse<AivssMetricLevel>(es, true, out var esVal)) ES = esVal;
+    }
 
     private async Task CalculateFromControls()
     {
