@@ -36,5 +36,7 @@ public record OwaspRiskResult(
     double BusinessImpactScore,
     double EffectiveImpactScore,
     RiskSeverity ImpactLevel,
-    RiskSeverity OverallRisk
+    RiskSeverity OverallRisk,
+    double OverallNumericScore
 );
+
