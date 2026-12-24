@@ -2,7 +2,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     
-     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
         <StackPanel>
             <TextBlock Text="OWASP Risk Rating Calculator" FontSize="22" FontWeight="Bold" Margin="0,0,0,12"/>
 
@@ -19,7 +19,7 @@
 
                 <!-- Left Column: Likelihood Factors -->
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="Threat Agent Factors (0–9)" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
+                    <TextBlock Text="Threat Agent Factors (0-9)" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
 
                     <TextBlock Text="{Binding Input.SkillLevel, StringFormat='Skill Level: {0}'}"/>
                     <Slider Minimum="0" Maximum="9" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Input.SkillLevel}" Margin="0,0,0,8"/>
@@ -33,7 +33,7 @@
                     <TextBlock Text="{Binding Input.Size, StringFormat='Size: {0}'}"/>
                     <Slider Minimum="0" Maximum="9" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Input.Size}" Margin="0,0,0,12"/>
 
-                    <TextBlock Text="Vulnerability Factors (0–9)" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
+                    <TextBlock Text="Vulnerability Factors (0-9)" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
 
                     <TextBlock Text="{Binding Input.EaseOfDiscovery, StringFormat='Ease of Discovery: {0}'}"/>
                     <Slider Minimum="0" Maximum="9" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Input.EaseOfDiscovery}" Margin="0,0,0,8"/>
@@ -50,7 +50,7 @@
 
                 <!-- Right Column: Impact Factors -->
                 <StackPanel Grid.Column="2">
-                    <TextBlock Text="Technical Impact Factors (0–9)" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
+                    <TextBlock Text="Technical Impact Factors (0-9)" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
 
                     <TextBlock Text="{Binding Input.LossOfConfidentiality, StringFormat='Loss of Confidentiality: {0}'}"/>
                     <Slider Minimum="0" Maximum="9" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Input.LossOfConfidentiality}" Margin="0,0,0,8"/>
@@ -64,7 +64,7 @@
                     <TextBlock Text="{Binding Input.LossOfAccountability, StringFormat='Loss of Accountability: {0}'}"/>
                     <Slider Minimum="0" Maximum="9" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Input.LossOfAccountability}" Margin="0,0,0,12"/>
 
-                    <TextBlock Text="Business Impact Factors (0–9)" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
+                    <TextBlock Text="Business Impact Factors (0-9)" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
 
                     <TextBlock Text="{Binding Input.FinancialDamage, StringFormat='Financial Damage: {0}'}"/>
                     <Slider Minimum="0" Maximum="9" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Input.FinancialDamage}" Margin="0,0,0,8"/>
@@ -80,9 +80,13 @@
                 </StackPanel>
             </Grid>
 
-            <Button Content="Recalculate Risk" Width="160" Height="34" HorizontalAlignment="Left" Margin="0,12,0,0"
-                    Command="{Binding CalculateCommand}"/>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <Button Content="Recalculate Risk" Width="140" Height="34" Margin="0,0,10,0" Command="{Binding CalculateCommand}"/>
+                <Button Content="Copy Markdown" Width="130" Height="34" Margin="0,0,10,0" Command="{Binding CopyMarkdownCommand}"/>
+                <Button Content="Save JSON" Width="110" Height="34" Command="{Binding ExportJsonCommand}"/>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
-         
+   
+        
 </UserControl>
