@@ -1,7 +1,16 @@
 namespace SlothSec.RiskCore.Models;
+
 public class AbuseIpResult
 {
     public AbuseIpData? Data { get; set; }
+
+    public string? IpAddress => Data?.IpAddress;
+    public string? CountryName => Data?.CountryCode;
+    public string? UsageType => Data?.UsageType;
+    public int ConfidenceScore => Data?.AbuseConfidenceScore ?? 0;
+    public bool IsWhitelisted => Data?.IsWhiteListed ?? false;
+    public int TotalReports => Data?.TotalReports ?? 0;
+    public DateTime? LastReportedAt => Data?.LastReportedAt;
 }
 
 public class AbuseIpData
