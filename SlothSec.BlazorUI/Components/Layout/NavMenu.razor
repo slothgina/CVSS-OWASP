@@ -1,51 +1,22 @@
 ﻿<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">SlothSec.BlazorUI</a>
+        <a class="navbar-brand" href="">SlothSec Suite</a>
     </div>
 </div>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
-
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+<div class="nav-scrollable">
     <nav class="nav flex-column">
-
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">Dashboard</NavLink>
         </div>
-
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
+            <NavLink class="nav-link" href="cvss">CVSS v4.0 + AI OWASP</NavLink>
         </div>
-
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
+            <NavLink class="nav-link" href="owasp">OWASP Risk Rating</NavLink>
         </div>
-
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="cvss">
-                <span class="bi bi-shield-lock-fill-nav-menu" aria-hidden="true"></span> CVSS Calculator
-            </NavLink>
+            <NavLink class="nav-link" href="abusecheck">AbuseIP Checker</NavLink>
         </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="owasp">
-                <span class="bi bi-exclamation-triangle-fill-nav-menu" aria-hidden="true"></span> OWASP Risk
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="abuse-check">
-                <span class="bi bi-shield-shaded-nav-menu" aria-hidden="true"></span> Abuse IP Check
-            </NavLink>
-        </div>
-
     </nav>
 </div>
-
-
