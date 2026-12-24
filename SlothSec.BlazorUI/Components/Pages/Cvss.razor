@@ -200,6 +200,15 @@
                 </button>
             </div>
         </div>
+
+        <div class="mt-3 d-flex gap-2">
+            <button class="btn btn-outline-dark btn-sm" @onclick="CopyMarkdownReport">
+                @(MarkdownCopied ? "Markdown Copied!" : "Copy Markdown Report")
+            </button>
+            <button class="btn btn-outline-primary btn-sm" @onclick="DownloadJsonReport">
+                Download JSON
+            </button>
+        </div>
     </div>
 }
 
@@ -227,6 +236,7 @@
     private AivssScoreResult? Result { get; set; }
     private string? ErrorMessage { get; set; }
     private bool Copied { get; set; }
+    private bool MarkdownCopied { get; set; }
 
     protected override async Task OnInitializedAsync() => await CalculateFromControls();
 
@@ -273,6 +283,29 @@
         Copied = true;
         await Task.Delay(1500);
         Copied = false;
+    }
+
+    private async Task CopyMarkdownReport()
+    {
+        if (Result is null) return;
+        string md = $"""
+            ## Vulnerability Risk Assessment (CVSS v4.0 + OWASP AIVSS v1.0)
+            - **Combined Vector:** `{Result.CombinedVector}`
+            - **CVSS v4.0 Base Score:** {Result.CvssScore:F1}
+            - **AIVSS Effect Class:** {FormatEffect(Result)}
+            - **OWASP AIVSS v1.0 Score:** {FormatScore(Result)}
+            """;
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", md);
+        MarkdownCopied = true;
+        await Task.Delay(1500);
+        MarkdownCopied = false;
+    }
+
+    private async Task DownloadJsonReport()
+    {
+        if (Result is null) return;
+        string json = System.Text.Json.JsonSerializer.Serialize(Result, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+        await JS.InvokeVoidAsync("downloadTextFile", "slothsec-aivss-report.json", json);
     }
 
     private void SyncDropdownsFromVector(string vector)
