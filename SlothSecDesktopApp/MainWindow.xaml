@@ -11,7 +11,7 @@
         </Grid.ColumnDefinitions>
 
         <Border Background="#2E7D32" Padding="20">
-            <StackPanel>
+                    <StackPanel>
                 <TextBlock Text="SlothSec Tools"
                            FontSize="24"
                            Foreground="White"
@@ -19,12 +19,17 @@
 
                 <Button Content="Abuse IP Checker"
                         Margin="0 10 0 0"
-                        Command="{Binding AbuseIPCheckerCommand}"/>
+                        Command="{Binding ShowAbuseCheckerCommand}"/>
+
+                <Button Content="CVSS + AI OWASP"
+                        Margin="0 10 0 0"
+                        Command="{Binding ShowCvssCommand}"/>
 
                 <Button Content="OWASP Risk Engine"
                         Margin="0 10 0 0"
-                        Command="{Binding ShowOWASPCommand}"/>
+                        Command="{Binding ShowOwaspCommand}"/>
             </StackPanel>
+    
         </Border>
 
         <ContentControl Grid.Column="1" 
