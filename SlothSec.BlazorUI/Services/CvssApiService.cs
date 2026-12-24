@@ -1,27 +1,23 @@
-namespace SlothSec.BlazorUI.Services
+using System.Net.Http.Json;
+using SlothSec.RiskCore.Models;
+
+namespace SlothSec.BlazorUI.Services;
+
+public class CvssApiService(HttpClient http)
 {
-    using System.Net.Http;
-    using System.Net.Http.Json;
-    using System.Threading.Tasks;
-    using SlothSec.RiskCore.Models;
-
-    public class CvssApiService
+    public async Task<AivssScoreResult?> CalculateAivssAsync(double cvssBaseScore, AivssMetrics aivss, string? cvssVector = null)
     {
-        private readonly HttpClient _http;
+        var payload = new { CvssBaseScore = cvssBaseScore, Aivss = aivss, CvssVector = cvssVector };
+        var response = await http.PostAsJsonAsync("api/aivss/calculate", payload);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<AivssScoreResult>();
+    }
 
-        public CvssApiService(HttpClient http)
-        {
-            _http = http;
-        }
-
-        public async Task<double?> GetCvssScore(CvssMetrics metrics)
-        {
-            var response = await _http.PostAsJsonAsync("api/cvss/calculate", metrics);
-
-            if (!response.IsSuccessStatusCode)
-                return null;
-
-            return await response.Content.ReadFromJsonAsync<double>();
-        }
+    public async Task<AivssScoreResult?> CalculateFromCombinedVectorAsync(string combinedVector)
+    {
+        var response = await http.PostAsJsonAsync("api/aivss/vector", new { CombinedVector = combinedVector });
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<AivssScoreResult>();
     }
 }
+
