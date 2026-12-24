@@ -1,88 +1,43 @@
 ﻿using SlothSec.RiskCore.Models;
 using SlothSec.RiskCore.Services;
 
-Console.WriteLine("=== SlothSec CVSS + OWASP Risk Calculator ===\n");
+var cvss = new CvssCalculator();
+var owasp = new OwaspRiskEngine();
 
-double ReadDouble(string prompt)
+Console.WriteLine("=== SlothSec RiskCore CLI ===");
+Console.WriteLine("1) Evaluate CVSS v4.0 + OWASP AIVSS v1.0 Vector");
+Console.WriteLine("2) Evaluate Sample OWASP Risk Matrix");
+Console.Write("Select option (1 or 2): ");
+
+var choice = Console.ReadLine()?.Trim();
+
+if (choice == "1")
 {
-    double value;
-    while (true)
-    {
-        Console.Write(prompt);
-        var input = Console.ReadLine();
-        
-        if (double.TryParse(input, out value) && value >= 0 && value <= 10)
-            return value;
-            
-        Console.WriteLine("Invalid input. Please enter a number between 0 and 10.\n");
-             
-    }
+    Console.Write("Enter vector (or press Enter for sample): ");
+    var input = Console.ReadLine();
+    var vector = string.IsNullOrWhiteSpace(input)
+        ? "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N/AIVSS:1.0/LC:H/CP:L/AP:N/RH:N/ES:L"
+        : input.Trim();
+
+    var res = cvss.CalculateFromCombinedVector(vector);
+    Console.WriteLine($"\nCVSS v4.0 Score : {res.CvssScore:F1}");
+    Console.WriteLine($"Effect Class    : {res.MinEffect} -> {res.MaxEffect}");
+    Console.WriteLine($"AIVSS v1.0 Score: {res.MinAivssScore:F1} - {res.MaxAivssScore:F1}");
+    Console.WriteLine($"Vector          : {res.CombinedVector}");
 }
-
-int ReadInt(string prompt)
+else
 {
-    int value;
-    while (true)
+    var sample = new OwaspRiskInput
     {
-        Console.Write(prompt);
-        var input = Console.ReadLine();
-        
-        if (int.TryParse(input,out value) && value >= 1 && value <= 10)
-            return value;
-            
-        Console.WriteLine("Invalid input. Please enter a number between 1 and 10.\n");
-             
-    }
+        SkillLevel = 6, Motive = 7, Opportunity = 5, Size = 6,
+        EaseOfDiscovery = 7, EaseOfExploit = 6, Awareness = 5, IntrusionDetection = 4,
+        LossOfConfidentiality = 8, LossOfIntegrity = 7, LossOfAvailability = 6, LossOfAccountability = 5,
+        FinancialDamage = 7, ReputationDamage = 8, NonCompliance = 6, PrivacyViolation = 8
+    };
+
+    var res = owasp.CalculateDetailed(sample);
+    Console.WriteLine($"\nLikelihood   : {res.LikelihoodScore:F2} ({res.LikelihoodLevel})");
+    Console.WriteLine($"Tech Impact  : {res.TechnicalImpactScore:F2}");
+    Console.WriteLine($"Biz Impact   : {res.BusinessImpactScore:F2} ({res.ImpactLevel})");
+    Console.WriteLine($"Overall Risk : {res.OverallRisk} ({res.OverallNumericScore:F2})");
 }
-
-var metrics = new CvssMetrics
-{
-    AttackVector = ReadDouble("Attack Vector (0-10): "),
-    AttackComplexity = ReadDouble("Attack Complexity (0-10): "),
-    PrivilegesRequired = ReadDouble("Privileges Required (0-10): "),
-    UserInteraction = ReadDouble("User Interaction (0-10): ")
-};
-
-
-var cvssCalc = new CvssCalculator();
-double cvssScore = cvssCalc.CalculateBaseScore(metrics);
-
-Console.WriteLine($"\nCVSS Score: {cvssScore:F2}");
-
-
-int ReadOwaspValue(string prompt)
-{
-    while (true)
-    {
-        Console.Write(prompt);
-        var input = Console.ReadLine();
-        
-        if (int.TryParse(input, out int value) && value >= 1 && value <= 9)
-            return value;
-            
-        Console.WriteLine("Invalid input. Please enter a number between 1 and 9.\n");
-    }
-}
-
-var owasp = new OwaspRiskInput
-{
-    Likelihood = ReadOwaspValue("\nOWASP Likelihood (1–9): "),
-    Impact = ReadOwaspValue("OWASP Impact (1–9): ")
-};
-
-var owaspEngine = new OwaspRiskEngine();
-double owaspScore = owaspEngine.CalculateRisk(owasp);
-
-Console.WriteLine($"OWASP Score: {owaspScore:F2}");
-
-
-double combined = (cvssScore * 0.6) + (owaspScore * 0.4);
-
-Console.WriteLine($"\nCombined Risk Score: {combined:F2}");
-
-if (combined >= 8.0) Console.WriteLine("Severity: CRITICAL");
-else if (combined >= 6.0) Console.WriteLine("Severity: HIGH");
-else if (combined >= 4.0) Console.WriteLine("Severity: MEDIUM");
-else Console.WriteLine("Severity: LOW");
-
-Console.WriteLine("\n=== Calculation Complete ===");
