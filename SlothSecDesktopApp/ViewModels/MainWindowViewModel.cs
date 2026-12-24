@@ -22,7 +22,7 @@ public class MainWindowViewModel : INotifyPropertyChanged
     public MainWindowViewModel()
     {
         ShowAbuseCheckerCommand = new RelayCommand(_ => CurrentView = new AbuseCheckerView());
-        ShowCvssCommand = new RelayCommand(_ => CurrentView = new CvssView());
+        ShowCvssCommand = new RelayCommand(_ => CurrentView = new CvssCalculatorView());
         ShowOwaspCommand = new RelayCommand(_ => CurrentView = new OwaspRiskView());
 
         CurrentView = new AbuseCheckerView();
