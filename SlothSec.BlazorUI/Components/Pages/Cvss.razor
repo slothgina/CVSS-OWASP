@@ -1,60 +1,160 @@
 @page "/cvss"
-
-@using SlothSec.RiskCore.Models;
-
-@using SlothSec.BlazorUI.Services;
+@using SlothSec.RiskCore.Models
+@using SlothSec.BlazorUI.Services
 @inject CvssApiService CvssApi
 
-<h3>CVSS Calculator</h3>
+<PageTitle>CVSS v4.0 + OWASP AIVSS v1.0 Calculator</PageTitle>
 
-<div class="mb-3">
-    <label>Attack Vector</label>
-    <select @bind="metrics.AttackVector" class="form-select">
-        <option value="Network">Network</option>
-        <option value="Adjacent">Adjacent</option>
-        <option value="Local">Local</option>
-        <option value="Physical">Physical</option>
-    </select>
+<h3>CVSS v4.0 &amp; OWASP AIVSS v1.0 Calculator</h3>
+<p class="text-muted">Evaluate standard CVSS v4.0 severity alongside OWASP AIVSS v1.0 agentic AI risk extensions.</p>
+
+<div class="card p-3 mb-3">
+    <h5>1. Base CVSS v4.0 Vector</h5>
+    <div class="input-group">
+        <input class="form-control font-monospace" @bind="CvssVector" placeholder="CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N" />
+        <button class="btn btn-outline-secondary" @onclick="CalculateFromControls">Apply</button>
+    </div>
+    <small class="text-muted mt-1">Or paste a full combined <code>CVSS:4.0/.../AIVSS:1.0/...</code> string below to parse directly.</small>
 </div>
 
-<div class="mb-3">
-    <label>Attack Complexity</label>
-    <select @bind="metrics.AttackComplexity" class="form-select">
-        <option value="Low">Low</option>
-        <option value="High">High</option>
-    </select>
+<div class="card p-3 mb-3">
+    <h5>2. OWASP AIVSS v1.0 Agentic AI Metrics</h5>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Language-Mediated Control (LC)</label>
+            <select class="form-select" @bind="LC">
+                <option value="@AivssMetricLevel.X">X - Not Defined</option>
+                <option value="@AivssMetricLevel.N">N - None</option>
+                <option value="@AivssMetricLevel.L">L - Low</option>
+                <option value="@AivssMetricLevel.H">H - High</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Context Persistence (CP)</label>
+            <select class="form-select" @bind="CP">
+                <option value="@AivssMetricLevel.X">X - Not Defined</option>
+                <option value="@AivssMetricLevel.N">N - None</option>
+                <option value="@AivssMetricLevel.L">L - Low</option>
+                <option value="@AivssMetricLevel.H">H - High</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Agentic Control Propagation (AP)</label>
+            <select class="form-select" @bind="AP">
+                <option value="@AivssMetricLevel.X">X - Not Defined</option>
+                <option value="@AivssMetricLevel.N">N - None</option>
+                <option value="@AivssMetricLevel.L">L - Low</option>
+                <option value="@AivssMetricLevel.H">H - High</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Reward Hacking (RH)</label>
+            <select class="form-select" @bind="RH">
+                <option value="@AivssMetricLevel.X">X - Not Defined</option>
+                <option value="@AivssMetricLevel.N">N - None</option>
+                <option value="@AivssMetricLevel.L">L - Low</option>
+                <option value="@AivssMetricLevel.H">H - High</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Extension Binding Surface (ES)</label>
+            <select class="form-select" @bind="ES">
+                <option value="@AivssMetricLevel.X">X - Not Defined</option>
+                <option value="@AivssMetricLevel.N">N - None</option>
+                <option value="@AivssMetricLevel.L">L - Low</option>
+                <option value="@AivssMetricLevel.H">H - High</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <button class="btn btn-primary" @onclick="CalculateFromControls" disabled="@IsLoading">
+            @(IsLoading ? "Calculating..." : "Calculate CVSS + AIVSS")
+        </button>
+    </div>
 </div>
 
-<div class="mb-3">
-    <label>Privileges Required</label>
-    <select @bind="metrics.PrivilegesRequired" class="form-select">
-        <option value="None">None</option>
-        <option value="Low">Low</option>
-        <option value="High">High</option>
-    </select>
-</div>
-
-<div class="mb-3">
-    <label>User Interaction</label>
-    <select @bind="metrics.UserInteraction" class="form-select">
-        <option value="None">None</option>
-        <option value="Required">Required</option>
-    </select>
-</div>
-
-<button class="btn btn-primary" @onclick="Calculate">Calculate</button>
-
-@if (score.HasValue)
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
 {
-    <p class="mt-3"><strong>Score:</strong> @score</p>
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+
+@if (Result is not null)
+{
+    <div class="card p-3 border-dark">
+        <h5>Scoring Results</h5>
+        <div class="row text-center my-2">
+            <div class="col-md-4">
+                <div class="fw-bold">CVSS v4.0 Base Score</div>
+                <div class="fs-4">@Result.CvssScore.ToString("F1")</div>
+            </div>
+            <div class="col-md-4">
+                <div class="fw-bold">AIVSS Effect Class</div>
+                <div class="fs-4">@FormatEffect(Result)</div>
+            </div>
+            <div class="col-md-4">
+                <div class="fw-bold">OWASP AIVSS v1.0 Score</div>
+                <div class="fs-4 text-danger">@FormatScore(Result)</div>
+            </div>
+        </div>
+
+        <div class="mt-2">
+            <label class="form-label fw-bold mb-1">Combined Vector String</label>
+            <code class="d-block p-2 bg-light border rounded text-break">@Result.CombinedVector</code>
+        </div>
+    </div>
 }
 
 @code {
-    CvssMetrics metrics = new();
-    double? score;
+    private string CvssVector { get; set; } = "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N";
 
-    private async Task Calculate()
+    private AivssMetricLevel LC { get; set; } = AivssMetricLevel.H;
+    private AivssMetricLevel CP { get; set; } = AivssMetricLevel.L;
+    private AivssMetricLevel AP { get; set; } = AivssMetricLevel.N;
+    private AivssMetricLevel RH { get; set; } = AivssMetricLevel.N;
+    private AivssMetricLevel ES { get; set; } = AivssMetricLevel.L;
+
+    private AivssScoreResult? Result { get; set; }
+    private bool IsLoading { get; set; }
+    private string? ErrorMessage { get; set; }
+
+    protected override async Task OnInitializedAsync() => await CalculateFromControls();
+
+    private async Task CalculateFromControls()
     {
-        score = await CvssApi.GetCvssScore(metrics);
+        IsLoading = true;
+        ErrorMessage = null;
+        try
+        {
+            if (CvssVector.Contains("/AIVSS:1.0/", StringComparison.OrdinalIgnoreCase))
+            {
+                Result = await CvssApi.CalculateFromCombinedVectorAsync(CvssVector);
+            }
+            else
+            {
+                var metrics = new AivssMetrics(LC, CP, AP, RH, ES);
+                Result = await CvssApi.CalculateAivssAsync(0, metrics, CvssVector);
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Calculation Error: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
     }
+
+    private static string FormatEffect(AivssScoreResult r) =>
+        r.MinEffect == r.MaxEffect ? r.MaxEffect.ToString() : $"{r.MinEffect}–{r.MaxEffect}";
+
+    private static string FormatScore(AivssScoreResult r) =>
+        Math.Abs(r.MinAivssScore - r.MaxAivssScore) < 0.01
+            ? $"{r.MaxAivssScore:F1}"
+            : $"{r.MinAivssScore:F1}–{r.MaxAivssScore:F1}";
 }
