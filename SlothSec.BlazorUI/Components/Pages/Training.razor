@@ -1,0 +1,208 @@
+@page "/training"
+@rendermode InteractiveServer
+@using SlothSec.RiskCore.Models
+@using SlothSec.RiskCore.Services
+@inject SecurityTrainingService TrainingService
+@inject NavigationManager Nav
+
+<PageTitle>SlothSec AI Security Training</PageTitle>
+
+<h3>Agentic AI Vulnerability Training &amp; Remediation Playbooks</h3>
+<p class="text-muted">Understand how OWASP AIVSS v1.0 metrics escalate risk—and learn the exact engineering controls to mitigate them.</p>
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <button class="nav-link @(ActiveTab == "metrics" ? "active" : "")" @onclick='() => ActiveTab = "metrics"'>
+            1. AIVSS Metrics Guide
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link @(ActiveTab == "scenarios" ? "active" : "")" @onclick='() => ActiveTab = "scenarios"'>
+            2. Attack Scenarios
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link @(ActiveTab == "quiz" ? "active" : "")" @onclick='() => ActiveTab = "quiz"'>
+            3. Knowledge Check Quiz
+        </button>
+    </li>
+</ul>
+
+@if (ActiveTab == "metrics")
+{
+    <div class="row g-3">
+        @foreach (var lesson in TrainingService.GetAivssLessons())
+        {
+            <div class="col-md-6">
+                <div class="card p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h5 class="mb-0">@lesson.Name</h5>
+                        <span class="badge bg-primary">@lesson.Code</span>
+                    </div>
+                    <p class="small text-muted mb-2">@lesson.Summary</p>
+                    <div class="alert alert-light border small py-2 mb-2">
+                        <strong>Real-World Example:</strong> @lesson.RealWorldExample
+                    </div>
+                    <strong class="small">Recommended Mitigations:</strong>
+                    <ul class="small mb-0 mt-1">
+                        @foreach (var fix in lesson.Mitigations)
+                        {
+                            <li>@fix</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        }
+    </div>
+}
+else if (ActiveTab == "scenarios")
+{
+    <div class="row g-3">
+        @foreach (var scenario in TrainingService.GetInteractiveScenarios())
+        {
+            <div class="col-12">
+                <div class="card p-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-0">@scenario.Title</h5>
+                            <span class="badge bg-secondary mt-1">@scenario.Category</span>
+                        </div>
+                        <button class="btn btn-primary btn-sm mt-2 mt-sm-0" @onclick="() => LoadInCalculator(scenario.CombinedVector)">
+                            Load into Calculator →
+                        </button>
+                    </div>
+
+                    <p class="mt-2 mb-2">@scenario.Description</p>
+                    <div class="alert alert-warning py-2 small mb-2">
+                        <strong>Why Severity Escalates:</strong> @scenario.WhyItEscalates
+                    </div>
+
+                    <strong class="small">Actionable Remediation Checklist:</strong>
+                    <ul class="small mb-2 mt-1">
+                        @foreach (var fix in scenario.ActionableFixes)
+                        {
+                            <li>@fix</li>
+                        }
+                    </ul>
+                    <code class="small bg-light p-2 rounded border d-block text-break">@scenario.CombinedVector</code>
+                </div>
+            </div>
+        }
+    </div>
+}
+else if (ActiveTab == "quiz")
+{
+    <div class="card p-3">
+        <h5>Team Readiness Knowledge Check</h5>
+        <p class="small text-muted">Test your ability to identify agentic AI risk drivers and select the right engineering controls.</p>
+
+        @for (int i = 0; i < QuizQuestions.Count; i++)
+        {
+            int qIndex = i;
+            var q = QuizQuestions[qIndex];
+            <div class="mb-3 pb-3 border-bottom">
+                <div class="fw-bold mb-2">@(qIndex + 1). @q.Prompt</div>
+                @for (int optIdx = 0; optIdx < q.Options.Count; optIdx++)
+                {
+                    int choice = optIdx;
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q_@qIndex" id="q_@(qIndex)_@(choice)"
+                               checked="@(SelectedAnswers[qIndex] == choice)"
+                               @onchange="() => SelectedAnswers[qIndex] = choice" />
+                        <label class="form-check-label" for="q_@(qIndex)_@(choice)">
+                            @q.Options[choice]
+                        </label>
+                    </div>
+                }
+
+                @if (QuizSubmitted)
+                {
+                    if (SelectedAnswers[qIndex] == q.CorrectIndex)
+                    {
+                        <div class="text-success small mt-1"><strong>Correct!</strong> @q.Explanation</div>
+                    }
+                    else
+                    {
+                        <div class="text-danger small mt-1"><strong>Review:</strong> @q.Explanation</div>
+                    }
+                }
+            </div>
+        }
+
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-primary" @onclick="SubmitQuiz">Check Answers</button>
+            <button class="btn btn-outline-secondary" @onclick="ResetQuiz">Reset</button>
+            @if (QuizSubmitted)
+            {
+                <span class="fw-bold">Score: @Score / @QuizQuestions.Count</span>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private string ActiveTab { get; set; } = "metrics";
+    private bool QuizSubmitted { get; set; }
+    private int Score { get; set; }
+    private int[] SelectedAnswers { get; set; } = [-1, -1, -1];
+
+    private record QuizItem(string Prompt, IReadOnlyList<string> Options, int CorrectIndex, string Explanation);
+
+    private List<QuizItem> QuizQuestions { get; } =
+    [
+        new(
+            "An external PDF contains hidden instructions that cause an LLM assistant to invoke an outbound webhook tool. Which AIVSS metric is primarily elevated?",
+            [
+                "Context Persistence (CP)",
+                "Language-Mediated Control (LC)",
+                "Reward Hacking (RH)"
+            ],
+            1,
+            "Language-Mediated Control (LC) measures whether untrusted natural language can steer the agent's control flow or tool calls."
+        ),
+        new(
+            "Which mitigation directly addresses high Context Persistence (CP:H) in multi-user RAG or memory-enabled agents?",
+            [
+                "Increasing the LLM temperature parameter",
+                "Scoping memory and vector stores strictly per user/tenant and scanning ingested data",
+                "Disabling HTTPS on internal APIs"
+            ],
+            1,
+            "Isolating memory by user/tenant identity prevents one user's poisoned context from persisting across other users' sessions."
+        ),
+        new(
+            "What does Effect Class A2 represent in OWASP AIVSS v1.0?",
+            [
+                "No agentic AI amplification beyond standard CVSS",
+                "Unknown metric state requiring manual triage",
+                "Substantial agentic control/impact amplification (at least one High agentic control metric)"
+            ],
+            2,
+            "When LC, CP, AP, or RH is High (H), the vulnerability reaches Effect Class A2 and escalates via Lookup Table 12."
+        )
+    ];
+
+    private void LoadInCalculator(string vector)
+    {
+        var encoded = Uri.EscapeDataString(vector);
+        Nav.NavigateTo($"/cvss?vector={encoded}");
+    }
+
+    private void SubmitQuiz()
+    {
+        Score = 0;
+        for (int i = 0; i < QuizQuestions.Count; i++)
+        {
+            if (SelectedAnswers[i] == QuizQuestions[i].CorrectIndex)
+                Score++;
+        }
+        QuizSubmitted = true;
+    }
+
+    private void ResetQuiz()
+    {
+        SelectedAnswers = [-1, -1, -1];
+        QuizSubmitted = false;
+        Score = 0;
+    }
+}
