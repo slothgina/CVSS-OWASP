@@ -5,20 +5,20 @@
 @inject SecurityTrainingService TrainingService
 @inject NavigationManager Nav
 
-<PageTitle>SlothSec AI Security Training</PageTitle>
+<PageTitle>SlothSec Security Training</PageTitle>
 
-<h3>Agentic AI Vulnerability Training &amp; Remediation Playbooks</h3>
-<p class="text-muted">Understand how OWASP AIVSS v1.0 metrics escalate risk—and learn the exact engineering controls to mitigate them.</p>
+<h3>Security Vulnerability &amp; Threat Triage Training</h3>
+<p class="text-muted">Master OWASP AIVSS v1.0, CVSS v4.0, the 16-factor OWASP Risk Matrix, and AbuseIP threat intelligence triage.</p>
 
 <ul class="nav nav-tabs mb-3">
     <li class="nav-item">
         <button class="nav-link @(ActiveTab == "metrics" ? "active" : "")" @onclick='() => ActiveTab = "metrics"'>
-            1. AIVSS Metrics Guide
+            1. Framework &amp; Tool Guides
         </button>
     </li>
     <li class="nav-item">
         <button class="nav-link @(ActiveTab == "scenarios" ? "active" : "")" @onclick='() => ActiveTab = "scenarios"'>
-            2. Attack Scenarios
+            2. Interactive Attack Scenarios
         </button>
     </li>
     <li class="nav-item">
@@ -31,7 +31,7 @@
 @if (ActiveTab == "metrics")
 {
     <div class="row g-3">
-        @foreach (var lesson in TrainingService.GetAivssLessons())
+        @foreach (var lesson in TrainingService.GetAllLessons())
         {
             <div class="col-md-6">
                 <div class="card p-3 h-100">
@@ -68,7 +68,7 @@ else if (ActiveTab == "scenarios")
                             <span class="badge bg-secondary mt-1">@scenario.Category</span>
                         </div>
                         <button class="btn btn-primary btn-sm mt-2 mt-sm-0" @onclick="() => LoadInCalculator(scenario.CombinedVector)">
-                            Load into Calculator →
+                            Load into Calculator ->
                         </button>
                     </div>
 
@@ -94,7 +94,7 @@ else if (ActiveTab == "quiz")
 {
     <div class="card p-3">
         <h5>Team Readiness Knowledge Check</h5>
-        <p class="small text-muted">Test your ability to identify agentic AI risk drivers and select the right engineering controls.</p>
+        <p class="small text-muted">Test your ability to evaluate CVSS v4.0, OWASP Risk, agentic AI vulnerabilities, and IP reputation alerts.</p>
 
         @for (int i = 0; i < QuizQuestions.Count; i++)
         {
@@ -144,7 +144,7 @@ else if (ActiveTab == "quiz")
     private string ActiveTab { get; set; } = "metrics";
     private bool QuizSubmitted { get; set; }
     private int Score { get; set; }
-    private int[] SelectedAnswers { get; set; } = [-1, -1, -1];
+    private int[] SelectedAnswers { get; set; } = [-1, -1, -1, -1, -1];
 
     private record QuizItem(string Prompt, IReadOnlyList<string> Options, int CorrectIndex, string Explanation);
 
@@ -171,14 +171,34 @@ else if (ActiveTab == "quiz")
             "Isolating memory by user/tenant identity prevents one user's poisoned context from persisting across other users' sessions."
         ),
         new(
-            "What does Effect Class A2 represent in OWASP AIVSS v1.0?",
+            "In CVSS v4.0, what do the SC, SI, and SA metrics measure?",
             [
-                "No agentic AI amplification beyond standard CVSS",
-                "Unknown metric state requiring manual triage",
-                "Substantial agentic control/impact amplification (at least one High agentic control metric)"
+                "The physical security of the data center",
+                "Downstream impact on Subsequent Systems connected to the vulnerable component",
+                "The speed of automated vulnerability scanners"
             ],
-            2,
-            "When LC, CP, AP, or RH is High (H), the vulnerability reaches Effect Class A2 and escalates via Lookup Table 12."
+            1,
+            "CVSS v4.0 separates direct Vulnerable System impact (VC/VI/VA) from downstream Subsequent System blast radius (SC/SI/SA)."
+        ),
+        new(
+            "In the OWASP Risk Rating Methodology, a bug has Medium Technical Impact (4.0) but exposes regulated customer PII (Business Impact: 8.5). How does the engine evaluate Impact?",
+            [
+                "It ignores Business Impact when Technical Impact is lower",
+                "It uses the higher of Technical or Business Impact (Effective Impact = 8.5 -> High)",
+                "It always rounds down to Low"
+            ],
+            1,
+            "Effective Impact takes the maximum of Technical and Business Impact so regulatory, privacy, and financial risks are never understated."
+        ),
+        new(
+            "An IP address returns a 92% Abuse Confidence Score, 350+ reports, IsWhitelisted = false, and UsageType = Data Center/Web Hosting. What is the best immediate SOC response?",
+            [
+                "Ignore it because data center IPs are always safe",
+                "Block or WAF-restrict the IP and check auth logs for any successful logins from that source",
+                "Add the IP to the permanent allowlist"
+            ],
+            1,
+            "High-confidence, non-whitelisted data center IPs with heavy report volume indicate active automated abuse and warrant edge blocking plus log review."
         )
     ];
 
@@ -201,7 +221,7 @@ else if (ActiveTab == "quiz")
 
     private void ResetQuiz()
     {
-        SelectedAnswers = [-1, -1, -1];
+        SelectedAnswers = [-1, -1, -1, -1, -1];
         QuizSubmitted = false;
         Score = 0;
     }
