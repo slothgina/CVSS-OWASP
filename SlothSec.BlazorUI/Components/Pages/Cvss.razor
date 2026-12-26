@@ -1,8 +1,10 @@
 @page "/cvss"
 @rendermode InteractiveServer
 @using SlothSec.RiskCore.Models
+@using SlothSec.RiskCore.Services
 @using SlothSec.BlazorUI.Services
 @inject CvssApiService CvssApi
+@inject SecurityTrainingService TrainingService
 @inject IJSRuntime JS
 
 <PageTitle>CVSS v4.0 + OWASP AIVSS v1.0 Calculator</PageTitle>
@@ -201,6 +203,16 @@
             </div>
         </div>
 
+        <div class="mt-3">
+            <label class="form-label fw-bold mb-1">Recommended Remediation Actions</label>
+            <ul class="small mb-0">
+                @foreach (var tip in TrainingService.GetDynamicRemediation(new AivssMetrics(LC, CP, AP, RH, ES)))
+                {
+                    <li>@tip</li>
+                }
+            </ul>
+        </div>
+
         <div class="mt-3 d-flex gap-2">
             <button class="btn btn-outline-dark btn-sm" @onclick="CopyMarkdownReport">
                 @(MarkdownCopied ? "Markdown Copied!" : "Copy Markdown Report")
@@ -213,6 +225,9 @@
 }
 
 @code {
+    [SupplyParameterFromQuery(Name = "vector")]
+    public string? QueryVector { get; set; }
+
     private string AV { get; set; } = "N";
     private string AC { get; set; } = "L";
     private string AT { get; set; } = "N";
@@ -238,7 +253,15 @@
     private bool Copied { get; set; }
     private bool MarkdownCopied { get; set; }
 
-    protected override async Task OnInitializedAsync() => await CalculateFromControls();
+    protected override async Task OnInitializedAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(QueryVector))
+        {
+            CvssVector = QueryVector;
+            SyncDropdownsFromVector(CvssVector);
+        }
+        await CalculateFromControls();
+    }
 
     private async Task LoadPreset(string preset)
     {
@@ -352,10 +375,11 @@
     }
 
     private static string FormatEffect(AivssScoreResult r) =>
-        r.MinEffect == r.MaxEffect ? r.MaxEffect.ToString() : $"{r.MinEffect}–{r.MaxEffect}";
+        r.MinEffect == r.MaxEffect ? r.MaxEffect.ToString() : $"{r.MinEffect}-{r.MaxEffect}";
 
     private static string FormatScore(AivssScoreResult r) =>
         Math.Abs(r.MinAivssScore - r.MaxAivssScore) < 0.01
             ? $"{r.MaxAivssScore:F1}"
-            : $"{r.MinAivssScore:F1}–{r.MaxAivssScore:F1}";
+            : $"{r.MinAivssScore:F1}-{r.MaxAivssScore:F1}";
 }
+
