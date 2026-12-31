@@ -1,4 +1,11 @@
-# <div align="center">SlothSec Risk Analysis Suite</div>
+# <div align="center">SlothSec Risk Analysis Suite</div><div align="center">
+
+<div align="center">
+
+[![.NET Build & Test](https://github.com)](https://github.com)
+
+</div>
+
 
 ### <div align="center">CVSS v4.0 • OWASP AIVSS v1.0 • OWASP Risk Rating • Blazor Web App • WPF Desktop • ASP.NET Web API</div>
 
@@ -45,4 +52,5 @@ The **SlothSec Risk Analysis Suite** is a multi-project **.NET 10** security eng
 
 ### <div align="center">What I Learned & Next Steps</div>
 
-Building and expanding this suite took me from my Code:You capstone into independent security software engineering—designing deterministic scoring engines, sharing a single domain library across Web, Desktop, and CLI clients, and maintaining automated xUnit regression tests. Planned next steps include EF Core database persistence, user authentication, and a GitHub Actions CI pipeline.
+Building and expanding this suite took me from my Code:You capstone into independent security software engineering—designing deterministic scoring engines, sharing a single domain library across Web, Desktop, and CLI clients, building an interactive Training & Remediation module, and automating regression testing with xUnit and GitHub Actions CI. Planned next steps include EF Core database persistence and multi-user authentication.
+
