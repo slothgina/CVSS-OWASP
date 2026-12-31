@@ -73,6 +73,14 @@ app.MapPost("/api/aivss/vector", (VectorRequest req, ICvssCalculator cvss) =>
 })
 .WithName("CalculateAivssFromVector");
 
+var trainingService = new SlothSec.RiskCore.Services.SecurityTrainingService();
+
+app.MapGet("/api/training/lessons", () => Results.Ok(trainingService.GetAllLessons()))
+   .WithName("GetTrainingLessons");
+
+app.MapGet("/api/training/scenarios", () => Results.Ok(trainingService.GetInteractiveScenarios()))
+   .WithName("GetTrainingScenarios");
+
 app.Run();
 
 public record AivssRequest(double CvssBaseScore, AivssMetrics Aivss, string? CvssVector = null);

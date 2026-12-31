@@ -13,7 +13,9 @@ The **SlothSec Risk Analysis Suite** is a multi-project **.NET 10** security eng
 - **`SlothSec.BlazorUI` (Blazor Web App — InteractiveServer):** Web dashboard with metric dropdowns, 0–9 sliders, AI vulnerability presets, and one-click Markdown/JSON report export.
 - **`SlothSecDesktopApp` (Windows WPF Desktop Client):** Native MVVM desktop client with sliders, dropdowns, presets, clipboard copy, and JSON file export.
 - **`SlothSec.ConsoleApp` (CLI Client):** Interactive command-line calculator with JSON export.
-- **`SlothSec.RiskCore.Test` (Automated xUnit Suite):** Automated unit test suite (`12/12` passing) validating OWASP bands, CVSS vectors, and AIVSS score ranges.
+- **`SlothSec.RiskCore.Test` (Automated xUnit Suite):** Automated unit test suite (`16/16` passing) validating OWASP bands, CVSS vectors, and AIVSS score ranges.
+- **`SecurityTrainingService` & Interactive Training Views (Cross-Platform Education):** Built-in training and remediation module available across Blazor (`/training`), WPF Desktop, CLI, and REST API (`/api/training/lessons`, `/api/training/scenarios`), featuring 10 plain-English framework guides (OWASP AIVSS v1.0, CVSS v4.0, OWASP Risk Rating, and AbuseIP triage), 4 interactive attack scenarios that load directly into the calculator, dynamic remediation checklists, and a 5-question team readiness quiz.
+
 
 ---
 
