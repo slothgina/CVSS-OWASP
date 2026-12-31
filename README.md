@@ -1,8 +1,8 @@
-# <div align="center">SlothSec Risk Analysis Suite</div><div align="center">
+# <div align="center">SlothSec Risk Analysis Suite</div>
 
 <div align="center">
 
-[![.NET Build & Test](https://github.com)](https://github.com)
+[![.NET Build & Test](https://github.com/slothgina/CVSS-OWASP/actions/workflows/dotnet.yml/badge.svg)](https://github.com/slothgina/CVSS-OWASP/actions/workflows/dotnet.yml)
 
 </div>
 
