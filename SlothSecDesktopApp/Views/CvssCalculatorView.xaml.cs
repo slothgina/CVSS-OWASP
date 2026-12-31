@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using SlothSec.RiskCore.Models;
 using SlothSec.RiskCore.Services;
 
 namespace SlothSecDesktopApp.Views;
@@ -64,7 +65,15 @@ public partial class CvssCalculatorView : UserControl
         try
         {
             var result = _calculator.CalculateFromCombinedVector(VectorBox.Text);
-            var tips = _training.GetDynamicRemediation(result.Aivss);
+            var metrics = new AivssMetrics(
+                Enum.Parse<AivssMetricLevel>(GetTag(LcBox)),
+                Enum.Parse<AivssMetricLevel>(GetTag(CpBox)),
+                Enum.Parse<AivssMetricLevel>(GetTag(ApBox)),
+                Enum.Parse<AivssMetricLevel>(GetTag(RhBox)),
+                Enum.Parse<AivssMetricLevel>(GetTag(EsBox))
+            );
+            var tips = _training.GetDynamicRemediation(metrics);
+
             string effect = result.MinEffect == result.MaxEffect ? $"{result.MaxEffect}" : $"{result.MinEffect}-{result.MaxEffect}";
             string aivss = Math.Abs(result.MinAivssScore - result.MaxAivssScore) < 0.01
                 ? $"{result.MaxAivssScore:F1}"
@@ -118,4 +127,3 @@ public partial class CvssCalculatorView : UserControl
     private static string GetTag(ComboBox box) =>
         (box.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "N";
 }
-
