@@ -9,6 +9,7 @@ namespace SlothSecDesktopApp.Views;
 public partial class CvssCalculatorView : UserControl
 {
     private readonly CvssCalculator _calculator = new();
+    private readonly SecurityTrainingService _training = new();
     private bool _isSyncing;
 
     public CvssCalculatorView()
@@ -63,12 +64,15 @@ public partial class CvssCalculatorView : UserControl
         try
         {
             var result = _calculator.CalculateFromCombinedVector(VectorBox.Text);
+            var tips = _training.GetDynamicRemediation(result.Aivss);
             string effect = result.MinEffect == result.MaxEffect ? $"{result.MaxEffect}" : $"{result.MinEffect}-{result.MaxEffect}";
             string aivss = Math.Abs(result.MinAivssScore - result.MaxAivssScore) < 0.01
                 ? $"{result.MaxAivssScore:F1}"
                 : $"{result.MinAivssScore:F1}-{result.MaxAivssScore:F1}";
 
-            OutputText.Text = $"CVSS v4.0: {result.CvssScore:F1}   |   Effect Class: {effect}   |   OWASP AIVSS v1.0: {aivss}";
+            OutputText.Text =
+                $"CVSS v4.0: {result.CvssScore:F1}   |   Effect Class: {effect}   |   OWASP AIVSS v1.0: {aivss}\n\n" +
+                "Recommended Remediation:\n• " + string.Join("\n• ", tips);
         }
         catch (Exception ex)
         {
@@ -114,3 +118,4 @@ public partial class CvssCalculatorView : UserControl
     private static string GetTag(ComboBox box) =>
         (box.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "N";
 }
+

@@ -1,8 +1,8 @@
 ﻿<Window x:Class="SlothSecDesktopApp.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
         Title="SlothSec Desktop" 
-        Height="600" Width="900">
+        Height="600" Width="900"
     
     <Grid>
         <Grid.ColumnDefinitions>
@@ -28,6 +28,11 @@
                 <Button Content="OWASP Risk Engine"
                         Margin="0 10 0 0"
                         Command="{Binding ShowOwaspCommand}"/>
+
+                <Button Content="Security Training"
+                        Margin="0 10 0 0"
+                        Command="{Binding ShowTrainingCommand}"/>
+            
             </StackPanel>
     
         </Border>
