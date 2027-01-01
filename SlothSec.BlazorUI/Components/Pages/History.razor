@@ -1,0 +1,97 @@
+@page "/history"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Authorization
+@using SlothSec.BlazorUI.Services
+@inject AssessmentHistoryService HistoryService
+@inject AuthenticationStateProvider AuthStateProvider
+
+<PageTitle>Saved Risk Assessments</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="mb-0">Saved Risk Assessments</h3>
+        <small class="text-muted">Showing assessments saved by <strong>@CurrentUserEmail</strong></small>
+    </div>
+    <button class="btn btn-outline-secondary btn-sm" @onclick="LoadHistory">Refresh</button>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+else if (Items is null)
+{
+    <p class="text-muted">Loading saved assessments...</p>
+}
+else if (Items.Count == 0)
+{
+    <div class="alert alert-info">
+        No saved assessments yet. Evaluate a vulnerability on <strong>CVSS + AI OWASP</strong> or <strong>OWASP Risk</strong> and click <strong>Save to Database</strong>!
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>Score</th>
+                    <th>Severity / Class</th>
+                    <th>Vector / Summary</th>
+                    <th>Saved (UTC)</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.Title</td>
+                        <td><span class="badge bg-secondary">@item.AssessmentType</span></td>
+                        <td class="fw-bold">@item.PrimaryScore.ToString("F1")</td>
+                        <td><span class="badge bg-danger">@item.SeverityLabel</span></td>
+                        <td><code class="small">@item.VectorOrSummary</code></td>
+                        <td class="small text-muted">@item.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>
+                            <button class="btn btn-outline-danger btn-sm" @onclick="() => DeleteItem(item.Id)">Delete</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private List<AssessmentDto>? Items { get; set; }
+    private string CurrentUserEmail { get; set; } = "anonymous";
+    private string? ErrorMessage { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        CurrentUserEmail = authState.User.Identity?.Name ?? "anonymous";
+        await LoadHistory();
+    }
+
+    private async Task LoadHistory()
+    {
+        ErrorMessage = null;
+        try
+        {
+            Items = await HistoryService.GetAssessmentsAsync(CurrentUserEmail);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Could not load assessments: {ex.Message}";
+        }
+    }
+
+    private async Task DeleteItem(int id)
+    {
+        await HistoryService.DeleteAssessmentAsync(id);
+        await LoadHistory();
+    }
+}
